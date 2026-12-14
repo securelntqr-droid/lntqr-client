@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/card"
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
@@ -20,7 +19,6 @@ import { useAuth } from "@/contexts/AuthContext"
 import { toast } from "sonner"
 import {
   Mail,
-  KeyRound,
   ArrowRight,
   ArrowLeft,
   RotateCw,
@@ -183,15 +181,6 @@ export function LoginForm({
   }
 
   // --- GUEST MOBILE SMS OTP FLOW ---
-  // Switch to Guest Phone verification
-  const handleStartGuestFlow = () => {
-    setError(null)
-    setOtp("")
-    setDevOtpHint(null)
-    setCooldown(0)
-    setStep("guest-phone")
-  }
-
   // Step 1 (Guest): Request SMS OTP
   const handleRequestGuestOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -286,63 +275,146 @@ export function LoginForm({
     }
   }
 
+  const switchAuthMode = (target: "email" | "guest-phone") => {
+    if (loading || step === target) return
+    setError(null)
+    setOtp("")
+    setDevOtpHint(null)
+    setCooldown(0)
+    setStep(target)
+  }
+
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="relative border border-white/25 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] rounded-3xl bg-transparent bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-slate-950/25 backdrop-blur-md backdrop-saturate-150 ring-1 ring-inset ring-white/20 overflow-hidden">
-        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-        <CardHeader className="space-y-1.5 pt-6 pb-3 px-6 sm:px-8">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-            {step === "email" && "Sign in to your account"}
-            {step === "otp" && "Enter Verification Code"}
-            {step === "guest-phone" && "Guest Scanner Verification"}
-            {step === "guest-otp" && "Enter SMS Verification Code"}
-          </CardTitle>
-          <CardDescription className="text-xs sm:text-[13px] text-slate-100/85 leading-relaxed font-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-            {step === "email" && "Enter your registered L&T company email to receive a single-use login code."}
-            {step === "otp" && `We sent a 6-digit verification code to ${email}.`}
-            {step === "guest-phone" && "Enter your 10-digit mobile number to receive a verification code via SMS to access the equipment QR scanner."}
-            {step === "guest-otp" && `We sent a 6-digit verification code via SMS to +91 ${phone.replace(/\D/g, "")}.`}
-          </CardDescription>
+    <div className={cn("flex flex-col", className)} {...props}>
+      <Card className="relative border border-white/20 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.8)] rounded-2xl sm:rounded-3xl bg-slate-950/55 bg-gradient-to-b from-slate-900/65 via-slate-950/60 to-slate-950/80 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-inset ring-white/15 overflow-hidden py-0 gap-0">
+        {/* Top luminous accent line & subtle ambient glow */}
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-sky-400/75 to-transparent" />
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-44 w-72 rounded-full bg-sky-500/15 blur-3xl" />
+
+        <CardHeader className="relative space-y-3 pt-5 pb-3.5 px-6 sm:px-7">
+          {/* Mode Switcher Pill (Step 1) or Verification Step Pill (Step 2) */}
+          {(step === "email" || step === "guest-phone") ? (
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-white/[0.06] border border-white/12 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => switchAuthMode("email")}
+                disabled={loading}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                  step === "email"
+                    ? "bg-white/[0.15] text-white shadow-sm border border-white/20"
+                    : "text-slate-300/80 hover:text-white"
+                )}
+              >
+                <Mail className="size-3.5 text-sky-300" />
+                <span>Staff Sign In</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchAuthMode("guest-phone")}
+                disabled={loading}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+                  step === "guest-phone"
+                    ? "bg-white/[0.15] text-white shadow-sm border border-white/20"
+                    : "text-slate-300/80 hover:text-white"
+                )}
+              >
+                <Smartphone className="size-3.5 text-sky-300" />
+                <span>Guest Access</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-semibold text-sky-200">
+                <ShieldCheck className="size-3.5 text-sky-300" />
+                {step === "otp" ? "Email OTP Verification" : "SMS OTP Verification"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep(step === "otp" ? "email" : "guest-phone")
+                  setError(null)
+                  setDevOtpHint(null)
+                }}
+                className="text-xs font-semibold text-sky-300 hover:text-sky-200 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="size-3" />
+                {step === "otp" ? "Change email" : "Change number"}
+              </button>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <CardTitle className="text-xl sm:text-[22px] font-bold tracking-tight text-white">
+              {step === "email" && "Sign in to your account"}
+              {step === "otp" && "Enter verification code"}
+              {step === "guest-phone" && "Guest scanner access"}
+              {step === "guest-otp" && "Enter SMS code"}
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-[13px] text-slate-300/90 leading-relaxed font-normal">
+              {step === "email" && "Use your registered @lntecc.com email to receive a one-time security code."}
+              {step === "otp" && (
+                <>
+                  We sent a 6-digit code to <span className="font-semibold text-white">{email}</span>.
+                </>
+              )}
+              {step === "guest-phone" && "Enter your registered 10-digit mobile number to access the QR scanner."}
+              {step === "guest-otp" && (
+                <>
+                  We sent a 6-digit SMS code to <span className="font-semibold text-white">+91 {phone.replace(/\D/g, "")}</span>.
+                </>
+              )}
+            </CardDescription>
+          </div>
         </CardHeader>
 
-        <CardContent className="px-6 sm:px-8 pb-7">
+        <CardContent className="relative px-6 sm:px-7 pb-6 pt-0">
           {error && (
-            <div className="mb-4 rounded-xl bg-red-950/70 border border-red-500/40 p-3 text-xs font-medium text-red-200 animate-in fade-in-0 duration-200 flex items-start gap-2">
-              <AlertCircle className="size-4 shrink-0 text-red-400 mt-0.5" />
-              <span>{error}</span>
+            <div className="mb-3.5 rounded-xl bg-rose-500/15 border border-rose-400/35 px-3.5 py-2.5 text-xs font-medium text-rose-200 animate-in fade-in-0 duration-200 flex items-start gap-2.5 backdrop-blur-md">
+              <AlertCircle className="size-4 shrink-0 text-rose-400 mt-0.5" />
+              <span className="leading-relaxed">{error}</span>
             </div>
           )}
 
           {/* STEP 1: STAFF EMAIL ENTRY FORM */}
           {step === "email" && (
-            <form onSubmit={handleRequestOtp} className="space-y-4">
-              <FieldGroup>
+            <form onSubmit={handleRequestOtp} className="space-y-3.5">
+              <FieldGroup className="gap-3.5">
                 <Field>
-                  <FieldLabel htmlFor="email" className="text-xs font-medium text-slate-200 tracking-wide">
-                    Registered Email Address
-                  </FieldLabel>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <FieldLabel htmlFor="email" className="text-xs font-semibold text-slate-200 tracking-wide">
+                      Company Email Address
+                    </FieldLabel>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/25 text-[10px] font-semibold text-sky-200 tracking-wide">
+                      @lntecc.com only
+                    </span>
+                  </div>
                   <div className="relative">
                     <Input
                       id="email"
                       type="email"
-                      placeholder="e.g. name@lntecc.com"
+                      placeholder="name@lntecc.com"
                       required
                       autoFocus
                       autoComplete="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        if (error) setError(null)
+                        setEmail(e.target.value)
+                      }}
                       disabled={loading}
-                      className="h-12 rounded-xl bg-white/[0.08] text-sm pl-11 border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 transition-all font-medium text-white placeholder:text-slate-200/70 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.55)] [&:-webkit-autofill]:[transition:background-color_9999s_ease-in-out_0s]"
+                      className="h-11 rounded-xl bg-white/[0.07] text-sm pl-10 pr-3.5 border-white/20 focus:bg-white/[0.11] focus:border-sky-400/80 focus:ring-2 focus:ring-sky-400/25 transition-all font-medium text-white placeholder:text-slate-400 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.75)] [&:-webkit-autofill]:[transition:background-color_9999s_ease-in-out_0s]"
                     />
-                    <Mail className="absolute left-3.5 top-4 size-4 text-cyan-100/80 pointer-events-none" />
+                    <Mail className="absolute left-3.5 top-3.5 size-4 text-sky-200/80 pointer-events-none" />
                   </div>
                 </Field>
 
-                <Field className="pt-1.5">
+                <Field className="pt-0.5">
                   <Button
                     type="submit"
                     disabled={loading || !email.trim()}
-                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
+                    className="group w-full h-11 rounded-xl font-semibold bg-gradient-to-r from-[#003366] via-[#004488] to-[#0055A5] hover:from-[#003d7a] hover:to-[#0064c2] active:scale-[0.99] text-white shadow-[0_10px_28px_-6px_rgba(0,68,136,0.75)] border border-sky-300/30 transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -352,100 +424,76 @@ export function LoginForm({
                     ) : (
                       <span className="flex items-center justify-center gap-2 w-full">
                         Continue with Email OTP
-                        <ArrowRight className="size-4" />
+                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     )}
                   </Button>
-
-                  <div className="my-4 flex items-center gap-3">
-                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20" />
-                    <span className="text-[10px] uppercase font-semibold text-slate-300/75 tracking-[0.16em] whitespace-nowrap">
-                      Or access as Guest
-                    </span>
-                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20" />
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleStartGuestFlow}
-                    disabled={loading}
-                    className="w-full h-11 rounded-xl bg-white/[0.08] text-slate-100 hover:bg-[#002B5C]/50 hover:text-white font-semibold border border-white/25 hover:border-sky-300/40 cursor-pointer text-xs transition-all gap-2 backdrop-blur-md"
-                  >
-                    <Smartphone className="size-4 text-sky-200/90" />
-                    Continue as Guest User (Mobile OTP)
-                  </Button>
-
-                  <FieldDescription className="text-center mt-3.5 text-[11px] text-slate-100/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] leading-relaxed">
-                    Access restricted to registered L&amp;T personnel and authorized guest inspectors.
-                  </FieldDescription>
                 </Field>
               </FieldGroup>
+
+              <div className="pt-3 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-slate-300/80">
+                <ShieldCheck className="size-3.5 text-sky-300/85 shrink-0" />
+                <span>Restricted to registered L&amp;T personnel &amp; guest inspectors</span>
+              </div>
             </form>
           )}
 
           {/* STEP 2: STAFF EMAIL OTP VERIFICATION FORM */}
           {step === "otp" && (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <FieldGroup>
+            <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+              <FieldGroup className="gap-3.5">
                 <Field>
                   <div className="flex items-center justify-between mb-1">
                     <FieldLabel htmlFor="otp" className="text-xs font-semibold text-slate-200">
                       6-Digit Security Code
                     </FieldLabel>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStep("email")
-                        setError(null)
-                        setDevOtpHint(null)
-                      }}
-                      className="text-xs font-semibold text-blue-300 hover:text-blue-200 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      <ArrowLeft className="size-3" />
-                      Change email
-                    </button>
+                    <span className="text-[11px] font-medium text-slate-400">
+                      Valid for 5 min
+                    </span>
                   </div>
 
-                  <div className="relative">
-                    <Input
-                      id="otp"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      placeholder="••••••"
-                      required
-                      autoFocus
-                      autoComplete="one-time-code"
-                      value={otp}
-                      onChange={(e) => {
-                        setError(null)
-                        const val = e.target.value.replace(/\D/g, "").slice(0, 6)
-                        setOtp(val)
-                      }}
-                      disabled={loading}
-                      className={cn(
-                        "h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/[0.09] border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-400/60",
-                        error && "border-red-400 focus:border-red-400 focus:ring-red-500/25 bg-red-500/15"
-                      )}
-                    />
-                    <KeyRound className="absolute left-4 top-5.5 size-5 text-cyan-100/80 pointer-events-none" />
-                  </div>
-
-                  {error && (
-                    <div className="mt-2.5 flex items-center gap-2 p-3 rounded-xl bg-red-950/70 border border-red-500/40 text-xs font-medium text-red-200 animate-in fade-in-0 duration-200">
-                      <AlertCircle className="size-4 shrink-0 text-red-400" />
-                      <span>{error}</span>
-                    </div>
-                  )}
+                  <Input
+                    id="otp"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    placeholder="••••••"
+                    required
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={otp}
+                    onChange={(e) => {
+                      if (error) setError(null)
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 6)
+                      setOtp(val)
+                    }}
+                    disabled={loading}
+                    className={cn(
+                      "h-14 px-4 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] rounded-xl bg-white/[0.08] border-white/20 focus:bg-white/[0.12] focus:border-sky-400/80 focus:ring-2 focus:ring-sky-400/25 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-500",
+                      error && "border-rose-400/80 focus:border-rose-400 focus:ring-rose-500/25 bg-rose-500/10"
+                    )}
+                  />
                 </Field>
 
-                <Field className="pt-1">
+                {devOtpHint && (
+                  <div
+                    onClick={() => setOtp(devOtpHint)}
+                    className="p-2.5 rounded-xl bg-sky-950/60 border border-sky-400/30 text-xs text-sky-200 flex items-center justify-between cursor-pointer hover:bg-sky-900/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 font-medium">
+                      <CheckCircle2 className="size-4 text-sky-400 shrink-0" />
+                      <span>Dev OTP: <strong>{devOtpHint}</strong></span>
+                    </div>
+                    <span className="font-bold underline text-[11px] text-sky-300">Auto-fill</span>
+                  </div>
+                )}
+
+                <Field className="pt-0.5">
                   <Button
                     type="submit"
-                    disabled={loading}
-                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55"
+                    disabled={loading || otp.trim().length !== 6}
+                    className="w-full h-11 rounded-xl font-semibold bg-gradient-to-r from-[#003366] via-[#004488] to-[#0055A5] hover:from-[#003d7a] hover:to-[#0064c2] active:scale-[0.99] text-white shadow-[0_10px_28px_-6px_rgba(0,68,136,0.75)] border border-sky-300/30 transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -454,7 +502,7 @@ export function LoginForm({
                       </span>
                     ) : (
                       <span className="flex items-center justify-center gap-2 w-full">
-                        Verify & Sign In
+                        Verify &amp; Sign In
                         <ShieldCheck className="size-4" />
                       </span>
                     )}
@@ -463,7 +511,7 @@ export function LoginForm({
                   <div className="flex items-center justify-between pt-3 text-xs text-slate-300">
                     <span>Didn't receive the email?</span>
                     {cooldown > 0 ? (
-                      <span className="font-semibold text-slate-400">
+                      <span className="font-semibold text-slate-400 tabular-nums">
                         Resend in {cooldown}s
                       </span>
                     ) : (
@@ -471,7 +519,7 @@ export function LoginForm({
                         type="button"
                         onClick={handleResendOtp}
                         disabled={resending}
-                        className="font-bold text-blue-300 hover:text-blue-200 hover:underline cursor-pointer disabled:opacity-50 transition-colors"
+                        className="font-bold text-sky-300 hover:text-sky-200 hover:underline cursor-pointer disabled:opacity-50 transition-colors"
                       >
                         {resending ? "Sending..." : "Resend Code"}
                       </button>
@@ -484,29 +532,21 @@ export function LoginForm({
 
           {/* STEP 3: GUEST MOBILE PHONE ENTRY FORM */}
           {step === "guest-phone" && (
-            <form onSubmit={handleRequestGuestOtp} className="space-y-4">
-              <FieldGroup>
+            <form onSubmit={handleRequestGuestOtp} className="space-y-3.5">
+              <FieldGroup className="gap-3.5">
                 <Field>
-                  <div className="flex items-center justify-between mb-1">
-                    <FieldLabel htmlFor="phone" className="text-xs font-semibold text-slate-200">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <FieldLabel htmlFor="phone" className="text-xs font-semibold text-slate-200 tracking-wide">
                       Mobile Number
                     </FieldLabel>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStep("email")
-                        setError(null)
-                      }}
-                      className="text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      <ArrowLeft className="size-3" />
-                      Back to Staff Login
-                    </button>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.08] border border-white/15 text-[10px] font-semibold text-slate-200">
+                      SMS OTP
+                    </span>
                   </div>
 
                   <div className="relative flex items-center">
-                    <div className="absolute left-3 flex items-center gap-1.5 text-slate-300 font-semibold text-xs border-r border-white/20 pr-2.5 pointer-events-none">
-                      <Phone className="size-3.5 text-slate-400" />
+                    <div className="absolute left-3 flex items-center gap-1.5 text-slate-200 font-semibold text-xs border-r border-white/20 pr-2.5 pointer-events-none">
+                      <Phone className="size-3.5 text-sky-200/80" />
                       <span>+91</span>
                     </div>
                     <Input
@@ -525,23 +565,21 @@ export function LoginForm({
                         setPhone(cleaned)
                       }}
                       onChange={(e) => {
+                        if (error) setError(null)
                         const val = cleanAndFormatIndianMobile(e.target.value)
                         setPhone(val)
                       }}
                       disabled={loading}
-                      className="h-12 rounded-xl bg-white/[0.08] text-sm pl-20 border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 transition-all font-medium text-white tracking-wider placeholder:text-slate-200/70 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.55)]"
+                      className="h-11 rounded-xl bg-white/[0.07] text-sm pl-20 pr-3.5 border-white/20 focus:bg-white/[0.11] focus:border-sky-400/80 focus:ring-2 focus:ring-sky-400/25 transition-all font-medium text-white tracking-wider placeholder:text-slate-400 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.75)]"
                     />
                   </div>
-                  <FieldDescription className="text-[11px] text-slate-200/80 mt-1.5">
-                    We'll send a 6-digit SMS verification code to this mobile number.
-                  </FieldDescription>
                 </Field>
 
-                <Field className="pt-1">
+                <Field className="pt-0.5">
                   <Button
                     type="submit"
                     disabled={loading || phone.replace(/\D/g, "").length !== 10}
-                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
+                    className="group w-full h-11 rounded-xl font-semibold bg-gradient-to-r from-[#003366] via-[#004488] to-[#0055A5] hover:from-[#003d7a] hover:to-[#0064c2] active:scale-[0.99] text-white shadow-[0_10px_28px_-6px_rgba(0,68,136,0.75)] border border-sky-300/30 transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -551,65 +589,62 @@ export function LoginForm({
                     ) : (
                       <span className="flex items-center justify-center gap-2 w-full">
                         Send Verification Code via SMS
-                        <ArrowRight className="size-4" />
+                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     )}
                   </Button>
                 </Field>
               </FieldGroup>
+
+              <div className="pt-3 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-slate-300/80">
+                <QrCode className="size-3.5 text-sky-300/85 shrink-0" />
+                <span>Scoped access for authorized equipment QR inspection</span>
+              </div>
             </form>
           )}
 
           {/* STEP 4: GUEST SMS OTP VERIFICATION FORM */}
           {step === "guest-otp" && (
-            <form onSubmit={handleVerifyGuestOtp} className="space-y-4">
-              <FieldGroup>
+            <form onSubmit={handleVerifyGuestOtp} className="space-y-3.5">
+              <FieldGroup className="gap-3.5">
                 <Field>
                   <div className="flex items-center justify-between mb-1">
                     <FieldLabel htmlFor="guest-otp" className="text-xs font-semibold text-slate-200">
-                      6-Digit SMS Verification Code
+                      6-Digit SMS Code
                     </FieldLabel>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStep("guest-phone")
-                        setError(null)
-                        setDevOtpHint(null)
-                      }}
-                      className="text-xs font-semibold text-emerald-300 hover:text-emerald-200 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
-                    >
-                      <ArrowLeft className="size-3" />
-                      Change number
-                    </button>
+                    <span className="text-[11px] font-medium text-slate-400">
+                      Valid for 5 min
+                    </span>
                   </div>
 
-                  <div className="relative">
-                    <Input
-                      id="guest-otp"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={6}
-                      placeholder="••••••"
-                      required
-                      autoFocus
-                      autoComplete="one-time-code"
-                      value={otp}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, "").slice(0, 6)
-                        setOtp(val)
-                      }}
-                      disabled={loading}
-                      className="h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/[0.09] border-white/20 focus:bg-white/[0.14] focus:border-teal-300/80 focus:ring-4 focus:ring-teal-400/20 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-400/60"
-                    />
-                    <KeyRound className="absolute left-4 top-5.5 size-5 text-slate-400 pointer-events-none" />
-                  </div>
+                  <Input
+                    id="guest-otp"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    placeholder="••••••"
+                    required
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={otp}
+                    onChange={(e) => {
+                      if (error) setError(null)
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 6)
+                      setOtp(val)
+                    }}
+                    disabled={loading}
+                    className={cn(
+                      "h-14 px-4 text-center font-mono text-2xl sm:text-3xl font-bold tracking-[0.45em] rounded-xl bg-white/[0.08] border-white/20 focus:bg-white/[0.12] focus:border-teal-300/80 focus:ring-2 focus:ring-teal-400/25 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-500",
+                      error && "border-rose-400/80 focus:border-rose-400 focus:ring-rose-500/25 bg-rose-500/10"
+                    )}
+                  />
                 </Field>
 
                 {devOtpHint && (
                   <div
                     onClick={() => setOtp(devOtpHint)}
-                    className="p-3 rounded-xl bg-teal-950/70 border border-teal-400/35 text-xs text-teal-200 flex items-center justify-between cursor-pointer hover:bg-teal-900/70 transition-colors"
+                    className="p-2.5 rounded-xl bg-teal-950/70 border border-teal-400/35 text-xs text-teal-200 flex items-center justify-between cursor-pointer hover:bg-teal-900/70 transition-colors"
                   >
                     <div className="flex items-center gap-2 font-medium">
                       <CheckCircle2 className="size-4 text-teal-400 shrink-0" />
@@ -619,11 +654,11 @@ export function LoginForm({
                   </div>
                 )}
 
-                <Field className="pt-1">
+                <Field className="pt-0.5">
                   <Button
                     type="submit"
                     disabled={loading || otp.trim().length !== 6}
-                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
+                    className="w-full h-11 rounded-xl font-semibold bg-gradient-to-r from-[#003366] via-[#004488] to-[#0055A5] hover:from-[#003d7a] hover:to-[#0064c2] active:scale-[0.99] text-white shadow-[0_10px_28px_-6px_rgba(0,68,136,0.75)] border border-sky-300/30 transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -633,7 +668,7 @@ export function LoginForm({
                     ) : (
                       <span className="flex items-center justify-center gap-2 w-full">
                         <QrCode className="size-4" />
-                        Verify & Access QR Scanner
+                        Verify &amp; Access QR Scanner
                       </span>
                     )}
                   </Button>
@@ -641,7 +676,7 @@ export function LoginForm({
                   <div className="flex items-center justify-between pt-3 text-xs text-slate-300">
                     <span>Didn't receive the SMS?</span>
                     {cooldown > 0 ? (
-                      <span className="font-semibold text-slate-400">
+                      <span className="font-semibold text-slate-400 tabular-nums">
                         Resend in {cooldown}s
                       </span>
                     ) : (
