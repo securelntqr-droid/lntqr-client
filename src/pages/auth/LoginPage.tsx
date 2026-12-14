@@ -1,12 +1,12 @@
 import { LoginForm } from "@/components/login-form"
 import logoUrl from "@/assets/logo.png"
 
-const BG_VIDEO_URL = "/login-bg.mp4"
+const BG_VIDEO_URL = "/new-login-bg.mp4"
 
 export function LoginPage() {
     return (
         <div className="h-full w-full relative bg-slate-950 overflow-y-auto overflow-x-hidden flex flex-col select-none">
-            {/* FIXED BACKGROUND VIDEO LAYER - CLEAN, DIRECT VIDEO PLAYBACK WITHOUT ANY BLACK OVERLAY SCREEN */}
+            {/* FIXED BACKGROUND VIDEO LAYER WITH SUBTLE INDUSTRIAL VIGNETTE FOR CONTRAST */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
                 <video
                     autoPlay
@@ -20,6 +20,7 @@ export function LoginPage() {
                 >
                     <source src={BG_VIDEO_URL} type="video/mp4" />
                 </video>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(8,13,22,0.34)_0%,rgba(8,13,22,0.22)_55%,rgba(5,8,15,0.58)_100%)]" />
             </div>
 
             {/* TOP-LEFT CORNER LOGO */}
@@ -40,8 +41,8 @@ export function LoginPage() {
             {/* MAIN CONTENT: CENTERED IN BOTH X AND Y */}
             <div className="min-h-full w-full flex flex-col items-center justify-center p-4 sm:p-6 relative z-10">
                 <div className="w-full max-w-[420px] my-auto py-16 sm:py-20 flex flex-col items-center justify-center">
-                    {/* Centered Glassmorphic Login Card */}
-                    <div className="w-full drop-shadow-2xl">
+                    {/* Centered Glassmorphic Login Card (no CSS filter on wrapper so backdrop-blur works cleanly) */}
+                    <div className="w-full">
                         <LoginForm />
                     </div>
 

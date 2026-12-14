@@ -1,4 +1,4 @@
-import api from "@/lib/axios";
+import api, { buildApiUrl } from "@/lib/axios";
 
 export interface UserRecord {
     _id: string;
@@ -182,8 +182,7 @@ export const userService = {
      * Returns download URL for user/subuser document file.
      */
     getDocumentDownloadUrl: (filename: string): string => {
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-        return `${baseUrl}/api/users/documents/file/${filename}`;
+        return buildApiUrl(`/api/users/documents/file/${encodeURIComponent(filename)}`);
     },
 
     /**

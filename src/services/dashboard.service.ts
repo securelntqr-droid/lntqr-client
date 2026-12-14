@@ -99,6 +99,16 @@ export interface ActivityItem {
     type: string;
 }
 
+export interface ChallanAnalyticsItem {
+    id: string;
+    challanNumber: string;
+    category: 'DC' | 'RC' | 'Transfer' | 'Scrap';
+    challanType: 'Delivery' | 'Return' | 'Transfer' | 'Scrap';
+    status: string;
+    toolCount: number;
+    date: string | Date;
+}
+
 export interface ExecutiveDashboardData {
     summaryCards: SummaryCardsData;
     hierarchyTree: DivisionNode[];
@@ -107,6 +117,7 @@ export interface ExecutiveDashboardData {
     toolMovement: ToolMovementData;
     alerts: AlertItem[];
     recentActivity: ActivityItem[];
+    challanRecords?: ChallanAnalyticsItem[];
 }
 
 export interface DashboardFilterParams {

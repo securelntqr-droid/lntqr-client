@@ -3,7 +3,7 @@ import { ShieldCheck, Check, X, Bell, Activity, Clock, RefreshCw, UserCheck } fr
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
-import api from "@/lib/axios"
+import api, { buildApiUrl } from "@/lib/axios"
 import { useAuth } from "@/contexts/AuthContext"
 
 interface LoginRequestItem {
@@ -51,8 +51,8 @@ export function AdminApprovalDashboard() {
         fetchPendingRequests()
         fetchOnlineUsers()
 
-        // Realtime EventSource listener
-        const eventSource = new EventSource("/api/users/events")
+        // Realtime EventSource listener (authenticated via HttpOnly session cookie)
+        const eventSource = new EventSource(buildApiUrl("/api/users/events"), { withCredentials: true })
 
         eventSource.onmessage = (event) => {
             try {

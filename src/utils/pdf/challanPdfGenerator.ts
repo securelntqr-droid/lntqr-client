@@ -52,9 +52,13 @@ export const loadJsPDF = async (): Promise<any> => {
 
         const script1 = document.createElement('script');
         script1.id = 'jspdf-cdn-script';
+        script1.crossOrigin = 'anonymous';
+        script1.referrerPolicy = 'no-referrer';
         script1.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
         script1.onload = () => {
             const script2 = document.createElement('script');
+            script2.crossOrigin = 'anonymous';
+            script2.referrerPolicy = 'no-referrer';
             script2.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js';
             script2.onload = () => resolve();
             script2.onerror = () => reject(new Error('Failed to load jspdf-autotable CDN'));

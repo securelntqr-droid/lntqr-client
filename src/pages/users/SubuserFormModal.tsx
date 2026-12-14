@@ -35,6 +35,7 @@ import {
     X
 } from "lucide-react"
 import userService, { type UserRecord } from "@/services/user.service"
+import { openAuthenticatedFile } from "@/lib/axios"
 import projectService from "@/services/project.service"
 import storeService from "@/services/store.service"
 import { useAuth } from "@/contexts/AuthContext"
@@ -905,26 +906,25 @@ export function SubuserFormModal({
                                                     <div className="flex items-center gap-1 shrink-0 self-end sm:self-auto">
                                                         {!isPending && fileUrl && (
                                                             <>
-                                                                <a
-                                                                    href={fileUrl}
-                                                                    target="_blank"
-                                                                    rel="noreferrer"
-                                                                    className="h-7 px-2 rounded-md border border-border/60 hover:bg-muted text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openAuthenticatedFile(fileUrl)}
+                                                                    className="h-7 px-2 rounded-md border border-border/60 hover:bg-muted text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                                                                     title="View Document"
                                                                 >
                                                                     <Eye className="size-3 text-primary" />
                                                                     <span>View</span>
-                                                                </a>
-                                                                <a
-                                                                    href={fileUrl}
-                                                                    download={doc.originalName || doc.title}
-                                                                    className="h-7 px-2 rounded-md border border-border/60 hover:bg-muted text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openAuthenticatedFile(fileUrl, { download: true, filename: doc.originalName || doc.title || "document" })}
+                                                                    className="h-7 px-2 rounded-md border border-border/60 hover:bg-muted text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                                                                     title="Download Document"
                                                                 >
                                                                     <Download className="size-3 text-primary" />
                                                                     <span>Download</span>
-                                                                </a>
-                              </>
+                                                                </button>
+                                                            </>
                                                         )}
                                                         <Button
                                                             type="button"

@@ -41,7 +41,7 @@ export function LoginForm({
 
   // Steps: 'email' (Staff Step 1) | 'otp' (Staff Step 2) | 'guest-phone' (Guest Step 1) | 'guest-otp' (Guest Step 2)
   const [step, setStep] = React.useState<"email" | "otp" | "guest-phone" | "guest-otp">("email")
-  const [email, setEmail] = React.useState("lntqr@gmail.com")
+  const [email, setEmail] = React.useState("")
   const [phone, setPhone] = React.useState("")
   const [otp, setOtp] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
@@ -288,15 +288,16 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="border border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] rounded-3xl bg-slate-950/40 backdrop-blur-xl ring-1 ring-white/15 overflow-hidden">
-        <CardHeader className="space-y-1.5 pt-7 pb-2 px-6 sm:px-8">
-          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-white drop-shadow-sm">
+      <Card className="relative border border-white/25 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] rounded-3xl bg-transparent bg-gradient-to-br from-white/[0.14] via-white/[0.05] to-slate-950/25 backdrop-blur-md backdrop-saturate-150 ring-1 ring-inset ring-white/20 overflow-hidden">
+        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+        <CardHeader className="space-y-1.5 pt-6 pb-3 px-6 sm:px-8">
+          <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             {step === "email" && "Sign in to your account"}
             {step === "otp" && "Enter Verification Code"}
             {step === "guest-phone" && "Guest Scanner Verification"}
             {step === "guest-otp" && "Enter SMS Verification Code"}
           </CardTitle>
-          <CardDescription className="text-xs text-slate-300 leading-relaxed font-normal">
+          <CardDescription className="text-xs sm:text-[13px] text-slate-100/85 leading-relaxed font-normal drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
             {step === "email" && "Enter your registered L&T company email to receive a single-use login code."}
             {step === "otp" && `We sent a 6-digit verification code to ${email}.`}
             {step === "guest-phone" && "Enter your 10-digit mobile number to receive a verification code via SMS to access the equipment QR scanner."}
@@ -306,7 +307,7 @@ export function LoginForm({
 
         <CardContent className="px-6 sm:px-8 pb-7">
           {error && (
-            <div className="mb-4 rounded-xl bg-red-500/20 border border-red-500/30 p-2.5 text-xs font-semibold text-red-200 animate-in fade-in-0 duration-200 backdrop-blur-sm flex items-start gap-2">
+            <div className="mb-4 rounded-xl bg-red-950/70 border border-red-500/40 p-3 text-xs font-medium text-red-200 animate-in fade-in-0 duration-200 flex items-start gap-2">
               <AlertCircle className="size-4 shrink-0 text-red-400 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -317,31 +318,31 @@ export function LoginForm({
             <form onSubmit={handleRequestOtp} className="space-y-4">
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="email" className="text-xs font-semibold text-slate-200">
+                  <FieldLabel htmlFor="email" className="text-xs font-medium text-slate-200 tracking-wide">
                     Registered Email Address
                   </FieldLabel>
                   <div className="relative">
                     <Input
                       id="email"
                       type="email"
-                      placeholder="e.g. lntqr@gmail.com"
+                      placeholder="e.g. name@larsentoubro.com"
                       required
                       autoFocus
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={loading}
-                      className="h-12 rounded-xl bg-white/10 text-sm pl-11 border-white/20 focus:bg-white/15 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/25 transition-all font-medium text-white placeholder:text-slate-400 backdrop-blur-sm"
+                      className="h-12 rounded-xl bg-white/[0.08] text-sm pl-11 border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 transition-all font-medium text-white placeholder:text-slate-200/70 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.55)] [&:-webkit-autofill]:[transition:background-color_9999s_ease-in-out_0s]"
                     />
-                    <Mail className="absolute left-3.5 top-4 size-4 text-slate-300 pointer-events-none" />
+                    <Mail className="absolute left-3.5 top-4 size-4 text-cyan-100/80 pointer-events-none" />
                   </div>
                 </Field>
 
-                <Field className="pt-1">
+                <Field className="pt-1.5">
                   <Button
                     type="submit"
                     disabled={loading || !email.trim()}
-                    className="w-full h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 transition-all hover:shadow-blue-500/40 cursor-pointer text-sm gap-2 disabled:opacity-50"
+                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -356,13 +357,12 @@ export function LoginForm({
                     )}
                   </Button>
 
-                  <div className="relative my-3 flex items-center justify-center">
-                    <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t border-white/15" />
-                    </div>
-                    <span className="relative bg-slate-900/80 backdrop-blur-md px-3 py-0.5 rounded-full border border-white/10 text-[10px] uppercase font-bold text-slate-300 tracking-wider">
+                  <div className="my-4 flex items-center gap-3">
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/20" />
+                    <span className="text-[10px] uppercase font-semibold text-slate-300/75 tracking-[0.16em] whitespace-nowrap">
                       Or access as Guest
                     </span>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/20" />
                   </div>
 
                   <Button
@@ -370,14 +370,14 @@ export function LoginForm({
                     variant="outline"
                     onClick={handleStartGuestFlow}
                     disabled={loading}
-                    className="w-full h-11 rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 font-bold border border-emerald-400/30 cursor-pointer text-xs transition-all gap-2 backdrop-blur-sm"
+                    className="w-full h-11 rounded-xl bg-white/[0.08] text-slate-100 hover:bg-[#002B5C]/50 hover:text-white font-semibold border border-white/25 hover:border-sky-300/40 cursor-pointer text-xs transition-all gap-2 backdrop-blur-md"
                   >
-                    <Smartphone className="size-4" />
+                    <Smartphone className="size-4 text-sky-200/90" />
                     Continue as Guest User (Mobile OTP)
                   </Button>
 
-                  <FieldDescription className="text-center mt-3 text-[11px] text-slate-300/80">
-                    Access restricted to registered L&T personnel and authorized guest inspectors.
+                  <FieldDescription className="text-center mt-3.5 text-[11px] text-slate-100/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] leading-relaxed">
+                    Access restricted to registered L&amp;T personnel and authorized guest inspectors.
                   </FieldDescription>
                 </Field>
               </FieldGroup>
@@ -426,15 +426,15 @@ export function LoginForm({
                       }}
                       disabled={loading}
                       className={cn(
-                        "h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/10 border-white/20 focus:bg-white/15 focus:border-blue-400 focus:ring-4 focus:ring-blue-500/25 shadow-inner text-white transition-all backdrop-blur-sm placeholder:text-slate-500",
+                        "h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/[0.09] border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-400/60",
                         error && "border-red-400 focus:border-red-400 focus:ring-red-500/25 bg-red-500/15"
                       )}
                     />
-                    <KeyRound className="absolute left-4 top-5.5 size-5 text-slate-300 pointer-events-none" />
+                    <KeyRound className="absolute left-4 top-5.5 size-5 text-cyan-100/80 pointer-events-none" />
                   </div>
 
                   {error && (
-                    <div className="mt-2.5 flex items-center gap-2 p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-xs font-semibold text-red-200 animate-in fade-in-0 duration-200 backdrop-blur-sm">
+                    <div className="mt-2.5 flex items-center gap-2 p-3 rounded-xl bg-red-950/70 border border-red-500/40 text-xs font-medium text-red-200 animate-in fade-in-0 duration-200">
                       <AlertCircle className="size-4 shrink-0 text-red-400" />
                       <span>{error}</span>
                     </div>
@@ -445,7 +445,7 @@ export function LoginForm({
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full h-12 rounded-xl font-bold bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white shadow-lg shadow-blue-600/30 border border-blue-400/30 transition-all hover:shadow-blue-500/40 cursor-pointer text-sm gap-2 disabled:opacity-50"
+                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -529,10 +529,10 @@ export function LoginForm({
                         setPhone(val)
                       }}
                       disabled={loading}
-                      className="h-12 rounded-xl bg-white/10 text-sm pl-20 border-white/20 focus:bg-white/15 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/25 transition-all font-medium text-white tracking-wider placeholder:text-slate-400 backdrop-blur-sm"
+                      className="h-12 rounded-xl bg-white/[0.08] text-sm pl-20 border-white/25 focus:bg-white/[0.14] focus:border-cyan-300/80 focus:ring-4 focus:ring-cyan-400/20 transition-all font-medium text-white tracking-wider placeholder:text-slate-200/70 backdrop-blur-md [&:-webkit-autofill]:[-webkit-text-fill-color:white] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_rgba(15,23,42,0.55)]"
                     />
                   </div>
-                  <FieldDescription className="text-[11px] text-slate-300/80 mt-1.5">
+                  <FieldDescription className="text-[11px] text-slate-200/80 mt-1.5">
                     We'll send a 6-digit SMS verification code to this mobile number.
                   </FieldDescription>
                 </Field>
@@ -541,7 +541,7 @@ export function LoginForm({
                   <Button
                     type="submit"
                     disabled={loading || phone.replace(/\D/g, "").length !== 10}
-                    className="w-full h-12 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow-lg shadow-emerald-600/30 border border-emerald-400/30 transition-all hover:shadow-emerald-500/40 cursor-pointer text-sm gap-2 disabled:opacity-50"
+                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">
@@ -600,22 +600,22 @@ export function LoginForm({
                         setOtp(val)
                       }}
                       disabled={loading}
-                      className="h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/10 border-white/20 focus:bg-white/15 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/25 shadow-inner text-white transition-all backdrop-blur-sm placeholder:text-slate-500"
+                      className="h-16 text-center font-mono text-3xl font-extrabold tracking-[0.5em] rounded-2xl bg-white/[0.09] border-white/20 focus:bg-white/[0.14] focus:border-teal-300/80 focus:ring-4 focus:ring-teal-400/20 shadow-inner text-white transition-all backdrop-blur-md placeholder:text-slate-400/60"
                     />
-                    <KeyRound className="absolute left-4 top-5.5 size-5 text-slate-300 pointer-events-none" />
+                    <KeyRound className="absolute left-4 top-5.5 size-5 text-slate-400 pointer-events-none" />
                   </div>
                 </Field>
 
                 {devOtpHint && (
                   <div
                     onClick={() => setOtp(devOtpHint)}
-                    className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200 flex items-center justify-between cursor-pointer hover:bg-emerald-500/25 transition-colors backdrop-blur-sm"
+                    className="p-3 rounded-xl bg-teal-950/70 border border-teal-400/35 text-xs text-teal-200 flex items-center justify-between cursor-pointer hover:bg-teal-900/70 transition-colors"
                   >
                     <div className="flex items-center gap-2 font-medium">
-                      <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="size-4 text-teal-400 shrink-0" />
                       <span>Local Test SMS OTP: <strong>{devOtpHint}</strong></span>
                     </div>
-                    <span className="font-bold underline text-[11px] text-emerald-300">Auto-fill</span>
+                    <span className="font-bold underline text-[11px] text-teal-300">Auto-fill</span>
                   </div>
                 )}
 
@@ -623,7 +623,7 @@ export function LoginForm({
                   <Button
                     type="submit"
                     disabled={loading || otp.trim().length !== 6}
-                    className="w-full h-12 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow-lg shadow-emerald-600/30 border border-emerald-400/30 transition-all hover:shadow-emerald-500/40 cursor-pointer text-sm gap-2 disabled:opacity-50"
+                    className="w-full h-12 rounded-xl font-semibold bg-[#002B5C]/85 hover:bg-[#00397A]/95 active:scale-[0.99] text-white shadow-[0_8px_24px_rgba(0,35,82,0.55)] border border-sky-300/30 backdrop-blur-md transition-all cursor-pointer text-sm gap-2 disabled:opacity-55 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <span className="flex items-center gap-2">

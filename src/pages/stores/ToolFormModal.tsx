@@ -189,6 +189,48 @@ export function ToolFormModal({ storeId, onSuccess, tool, triggerButton }: ToolF
             defaultValue = tool.customFields[field.name];
         }
         
+        const fieldNameLower = String(field.name || '').toLowerCase();
+        const labelLower = String(field.label || '').trim().toLowerCase();
+
+        if (fieldNameLower === 'currentsite' || fieldNameLower === 'current_site' || labelLower === 'current_site') {
+            const siteDisplay =
+                defaultValue && typeof defaultValue === 'object'
+                    ? (defaultValue.name || defaultValue.storeCode || defaultValue._id || 'Assigned Store')
+                    : (defaultValue || 'Assigned Store');
+            return (
+                <HorizontalField key={field.id} label={field.label} hint={field.helperText}>
+                    <Input
+                        id={field.name}
+                        value={siteDisplay}
+                        readOnly
+                        disabled
+                        className="h-9 rounded-xl bg-muted/50 border-border/70 text-muted-foreground"
+                    />
+                </HorizontalField>
+            );
+        }
+
+        if (
+            fieldNameLower === 'toolid' ||
+            fieldNameLower === 'tool_id' ||
+            fieldNameLower === 'qrlink' ||
+            fieldNameLower === 'qr_link' ||
+            labelLower === 'tool id creation' ||
+            labelLower === 'qr link'
+        ) {
+            return (
+                <HorizontalField key={field.id} label={field.label} hint={field.helperText}>
+                    <Input
+                        id={field.name}
+                        value={defaultValue || 'Auto-generated on save'}
+                        readOnly
+                        disabled
+                        className="h-9 rounded-xl bg-muted/50 border-border/70 text-muted-foreground font-mono"
+                    />
+                </HorizontalField>
+            );
+        }
+
         if (field.name === 'project') {
              // Special case for Project dropdown
              return (
@@ -217,11 +259,14 @@ export function ToolFormModal({ storeId, onSuccess, tool, triggerButton }: ToolF
              );
         }
 
-        const isSupplierField = 
-            field.name === 'purchaserName' || 
-            field.name === 'supplierName' || 
-            field.name === 'supplier' || 
-            (field.label && (field.label.toLowerCase().includes('supplier') || field.label.toLowerCase().includes('purchaser')));
+        const isSupplierField =
+            field.name === 'purchaserName' ||
+            field.name === 'purchaser_name' ||
+            field.name === 'supplierName' ||
+            field.name === 'supplier' ||
+            labelLower === 'purchaser_name' ||
+            labelLower === 'supplier name' ||
+            labelLower === 'purchased by';
 
         if (isSupplierField) {
             const currentVal = selectedSupplierName || defaultValue || "";
@@ -236,11 +281,11 @@ export function ToolFormModal({ storeId, onSuccess, tool, triggerButton }: ToolF
                                 setSelectedSupplierName(val);
                                 const matchedSup = suppliers.find(s => s.name === val);
                                 if (matchedSup) {
-                                    const supplierCodeInput = document.querySelector('input[name="supplierCode"]') as HTMLInputElement;
+                                    const supplierCodeInput = document.querySelector('input[name="supplierCode"], input[name="supplier_code"]') as HTMLInputElement;
                                     if (supplierCodeInput && matchedSup.code) {
                                         supplierCodeInput.value = matchedSup.code;
                                     }
-                                    const purchaserContactInput = document.querySelector('input[name="purchaserContact"]') as HTMLInputElement;
+                                    const purchaserContactInput = document.querySelector('input[name="purchaserContact"], input[name="purchaser_contact"]') as HTMLInputElement;
                                     if (purchaserContactInput && (matchedSup.contactPhone || matchedSup.contactPerson)) {
                                         purchaserContactInput.value = matchedSup.contactPhone || matchedSup.contactPerson;
                                     }
@@ -365,18 +410,24 @@ export function ToolFormModal({ storeId, onSuccess, tool, triggerButton }: ToolF
         if (!formSchema?.fields) return [];
         const fields = [...formSchema.fields].sort((a, b) => a.order - b.order);
 
-        const hasSupplierField = fields.some(
-            f => f.name === 'purchaserName' || 
-                 f.name === 'supplierName' || 
-                 f.name === 'supplier' || 
-                 (f.label && (f.label.toLowerCase().includes('supplier') || f.label.toLowerCase().includes('purchaser')))
-        );
+        const hasSupplierField = fields.some((f) => {
+            const l = (f.label || '').trim().toLowerCase();
+            return (
+                f.name === 'purchaserName' ||
+                f.name === 'purchaser_name' ||
+                f.name === 'supplierName' ||
+                f.name === 'supplier' ||
+                l === 'purchaser_name' ||
+                l === 'supplier name' ||
+                l === 'purchased by'
+            );
+        });
 
         if (!hasSupplierField) {
             fields.push({
                 id: 'purchaserName',
                 name: 'purchaserName',
-                label: 'Supplier Name (Purchaser Name)',
+                label: 'purchaser_name',
                 type: 'select',
                 helperText: 'Select supplier from registered profiles',
                 order: fields.length

@@ -15,7 +15,7 @@ export function SidebarLayout() {
             <SidebarInset className="h-screen overflow-hidden flex flex-col">
                 <SiteHeader />
                 {isDashboard ? (
-                    <div className="flex-1 min-h-0 px-4 pt-0 pb-20 md:pb-2 flex flex-col overflow-y-auto lg:overflow-hidden no-scrollbar">
+                    <div className="flex-1 min-h-0 px-4 pt-0 pb-20 md:pb-4 flex flex-col overflow-y-auto">
                         <Outlet />
                     </div>
                 ) : (

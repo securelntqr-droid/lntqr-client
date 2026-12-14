@@ -146,7 +146,7 @@ function AppRoutes() {
                         <Route path="/reports/missing" element={<ReportsPage defaultTab="missing" />} />
                         <Route path="/reports/inspections" element={<ReportsPage defaultTab="inspections" />} />
                         <Route path="/reports/scrap" element={<ReportsPage defaultTab="scrap" />} />
-                        <Route path="/reports/subcontractors" element={<ReportsPage defaultTab="subcontractors" />} />
+                        <Route path="/reports/subcontractors" element={<Navigate to="/reports" replace />} />
 
                         <Route path="/profiles" element={<ProfileManagementPage />} />
                         <Route path="/profiles/subcontractors" element={<ProfileManagementPage />} />

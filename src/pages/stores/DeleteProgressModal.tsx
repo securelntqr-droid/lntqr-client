@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle2, AlertTriangle, Trash2, RefreshCw, Layers, Info } from "lucide-react";
 import toolService from "@/services/tool.service";
+import { buildApiUrl } from "@/lib/axios";
 
 interface DeleteProgressModalProps {
     open: boolean;
@@ -81,13 +82,11 @@ export const DeleteProgressModal: React.FC<DeleteProgressModalProps> = ({
             error: null,
         });
 
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
-        const token = localStorage.getItem('token') || '';
-        const sseUrl = `${baseUrl}/api/tools/delete-jobs/${encodeURIComponent(jobId)}/stream?token=${encodeURIComponent(token)}`;
+        const sseUrl = buildApiUrl(`/api/tools/delete-jobs/${encodeURIComponent(jobId)}/stream`);
 
         let es: EventSource | null = null;
         try {
-            es = new EventSource(sseUrl);
+            es = new EventSource(sseUrl, { withCredentials: true });
             eventSourceRef.current = es;
 
             es.onmessage = (event) => {

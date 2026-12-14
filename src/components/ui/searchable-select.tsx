@@ -12,6 +12,8 @@ export interface SearchableSelectProps {
   onValueChange: (value: string) => void
   options: SearchableSelectOption[]
   placeholder?: string
+  triggerPlaceholder?: string
+  triggerTextClassName?: string
   searchPlaceholder?: string
   allLabel?: string
   allValue?: string
@@ -25,6 +27,8 @@ export function SearchableSelect({
   onValueChange,
   options = [],
   placeholder = "Select option...",
+  triggerPlaceholder,
+  triggerTextClassName,
   searchPlaceholder = "Search...",
   allLabel = "All",
   allValue = "All",
@@ -71,7 +75,7 @@ export function SearchableSelect({
   const selectedOption = React.useMemo(() => normalizedOptions.find(opt => opt.value === value), [normalizedOptions, value])
 
   const displayValue = isAllSelected
-    ? allLabel || placeholder
+    ? triggerPlaceholder || allLabel || placeholder
     : selectedOption ? selectedOption.label : value
 
   return (
@@ -83,7 +87,7 @@ export function SearchableSelect({
           className
         )}
       >
-        <span className="truncate font-medium text-foreground">
+        <span className={cn("truncate font-medium text-foreground", triggerTextClassName)}>
           {displayValue}
         </span>
         <ChevronDownIcon className="size-3.5 opacity-60 shrink-0 ml-1.5 transition-transform duration-200 data-[state=open]:rotate-180" />

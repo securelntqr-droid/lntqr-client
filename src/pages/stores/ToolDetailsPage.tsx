@@ -379,8 +379,8 @@ export function ToolDetailsPage() {
                             Copy QR Link
                         </Button>
                     )}
-                    {tool.testCertificate && (
-                        <a href={tool.testCertificate} target="_blank" rel="noopener noreferrer">
+                    {tool.testCertificate && /^(\/|https?:\/\/)/i.test(String(tool.testCertificate).trim()) && (
+                        <a href={String(tool.testCertificate).trim()} target="_blank" rel="noopener noreferrer">
                             <Button
                                 variant="outline"
                                 size="sm"

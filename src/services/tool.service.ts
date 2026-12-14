@@ -1,4 +1,4 @@
-import api from "@/lib/axios";
+import api, { buildApiUrl } from "@/lib/axios";
 
 export interface ToolRecord {
     _id: string;
@@ -395,10 +395,8 @@ export const toolService = {
      * Returns the EventSource instance; caller must manage cleanup.
      */
     createImportProgressStream: (storeId: string, jobId: string): EventSource => {
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
-        const token = localStorage.getItem('token') || '';
-        const url = `${baseUrl}/api/stores/${storeId}/tools/bulk-import/jobs/${jobId}/progress?token=${token}`;
-        return new EventSource(url);
+        const url = buildApiUrl(`/api/stores/${encodeURIComponent(storeId)}/tools/bulk-import/jobs/${encodeURIComponent(jobId)}/progress`);
+        return new EventSource(url, { withCredentials: true });
     },
 
     /**

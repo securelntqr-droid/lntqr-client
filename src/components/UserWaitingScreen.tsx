@@ -2,16 +2,17 @@ import { useEffect, useState } from "react"
 import { ShieldCheck, Clock, XCircle, ArrowLeft } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import api from "@/lib/axios"
+import api, { buildApiUrl } from "@/lib/axios"
 
 interface UserWaitingScreenProps {
     requestId: string
+    pollSecret?: string
     email: string
     onApproved: (token: string, user: any) => void
     onCancel: () => void
 }
 
-export function UserWaitingScreen({ requestId, email, onApproved, onCancel }: UserWaitingScreenProps) {
+export function UserWaitingScreen({ requestId, pollSecret = "", email, onApproved, onCancel }: UserWaitingScreenProps) {
     const [timeLeft, setTimeLeft] = useState(600) // 10 minutes in seconds
     const [status, setStatus] = useState<"PENDING" | "REJECTED" | "EXPIRED">("PENDING")
     const [rejectReason, setRejectReason] = useState<string>("")
@@ -19,16 +20,34 @@ export function UserWaitingScreen({ requestId, email, onApproved, onCancel }: Us
     useEffect(() => {
         let isMounted = true
 
-        // 1. Connect to Realtime EventSource (SSE)
-        const eventSource = new EventSource("/api/users/events")
+        const exchangeApprovedToken = async () => {
+            try {
+                const res = await api.get(`/api/users/login-request/${requestId}`, {
+                    headers: pollSecret ? { "X-Poll-Secret": pollSecret } : undefined,
+                })
+                if (res.data.success && res.data.status === "APPROVED" && res.data.token && isMounted) {
+                    onApproved(res.data.token, res.data.user)
+                }
+            } catch (e) {
+                console.error("Approval token exchange error", e)
+            }
+        }
+
+        // 1. Connect to Realtime EventSource (SSE) scoped to requestId + pollSecret
+        const sseUrl = pollSecret
+            ? buildApiUrl(`/api/users/events?requestId=${encodeURIComponent(requestId)}&secret=${encodeURIComponent(pollSecret)}`)
+            : buildApiUrl("/api/users/events")
+        const eventSource = new EventSource(sseUrl)
 
         eventSource.onmessage = (event) => {
             try {
                 const parsed = JSON.parse(event.data)
                 if (parsed.requestId === requestId || parsed.event === "login_approved" || parsed.event === "login_rejected" || parsed.event === "login_expired") {
-                    if (parsed.event === "login_approved" && parsed.data?.token) {
-                        if (isMounted) {
+                    if (parsed.event === "login_approved") {
+                        if (parsed.data?.token && isMounted) {
                             onApproved(parsed.data.token, parsed.data.user)
+                        } else {
+                            exchangeApprovedToken()
                         }
                     } else if (parsed.event === "login_rejected") {
                         if (isMounted) {
@@ -48,20 +67,24 @@ export function UserWaitingScreen({ requestId, email, onApproved, onCancel }: Us
 
         // 2. Fallback polling every 3 seconds
         const pollInterval = setInterval(async () => {
-            if (status !== "PENDING") return
             try {
-                const res = await api.get(`/api/users/login-request/${requestId}`)
+                const res = await api.get(`/api/users/login-request/${requestId}`, {
+                    headers: pollSecret ? { "X-Poll-Secret": pollSecret } : undefined,
+                })
                 if (res.data.success) {
                     if (res.data.status === "APPROVED" && res.data.token) {
+                        clearInterval(pollInterval)
                         if (isMounted) {
                             onApproved(res.data.token, res.data.user)
                         }
                     } else if (res.data.status === "REJECTED") {
+                        clearInterval(pollInterval)
                         if (isMounted) {
                             setStatus("REJECTED")
                             setRejectReason(res.data.reason || "Your login request was rejected by the administrator.")
                         }
                     } else if (res.data.status === "EXPIRED") {
+                        clearInterval(pollInterval)
                         if (isMounted) {
                             setStatus("EXPIRED")
                         }
@@ -90,7 +113,7 @@ export function UserWaitingScreen({ requestId, email, onApproved, onCancel }: Us
             clearInterval(pollInterval)
             clearInterval(timer)
         }
-    }, [requestId, onApproved, status])
+    }, [requestId, pollSecret, onApproved])
 
     const formatTime = (seconds: number) => {
         const m = Math.floor(seconds / 60).toString().padStart(2, '0')

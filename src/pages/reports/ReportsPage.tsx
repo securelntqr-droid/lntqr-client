@@ -49,7 +49,6 @@ export type ReportTab =
     | "missing"
     | "inspections"
     | "scrap"
-    | "subcontractors"
     | "logins";
 
 interface ReportsPageProps {
@@ -63,7 +62,8 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Tab Selection
-    const queryTab = (searchParams.get("tab") as ReportTab) || defaultTab || "tools";
+    const rawQueryTab = searchParams.get("tab");
+    const queryTab = (rawQueryTab && rawQueryTab !== "subcontractors" ? rawQueryTab : defaultTab || "tools") as ReportTab;
     const [activeTab, setActiveTab] = useState<ReportTab>(queryTab);
 
     // Sync tab with URL
@@ -109,8 +109,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
 
     const [scrapDisposalStatus, setScrapDisposalStatus] = useState("All");
     const [scrapDealerFilter, setScrapDealerFilter] = useState("All");
-
-    const [complianceTier, setComplianceTier] = useState("All");
 
     const [loginRole, setLoginRole] = useState("All");
     const [loginStatus, setLoginStatus] = useState("All");
@@ -218,12 +216,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                         scrapDealer: scrapDealerFilter
                     });
                     break;
-                case "subcontractors":
-                    res = await reportService.getSubcontractorsReport({
-                        ...baseParams,
-                        complianceFilter: complianceTier
-                    });
-                    break;
                 case "logins":
                     res = await reportService.getLoginReport({
                         ...baseParams,
@@ -270,7 +262,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
         lifeExtension,
         scrapDisposalStatus,
         scrapDealerFilter,
-        complianceTier,
         loginRole,
         loginStatus
     ]);
@@ -322,8 +313,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                     tabParams = { complianceStatus: inspectionCompliance, inspectionResult, lifeExtension };
                 } else if (activeTab === "scrap") {
                     tabParams = { disposalStatus: scrapDisposalStatus, scrapDealer: scrapDealerFilter };
-                } else if (activeTab === "subcontractors") {
-                    tabParams = { complianceFilter: complianceTier };
                 }
 
                 await reportService.downloadReportExport(activeTab, format, { ...baseParams, ...tabParams });
@@ -357,7 +346,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
         setLifeExtension("All");
         setScrapDisposalStatus("All");
         setScrapDealerFilter("All");
-        setComplianceTier("All");
         setLoginRole("All");
         setLoginStatus("All");
         setStores([]);
@@ -383,7 +371,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
         lifeExtension !== "All" ||
         scrapDisposalStatus !== "All" ||
         scrapDealerFilter !== "All" ||
-        complianceTier !== "All" ||
         loginRole !== "All" ||
         loginStatus !== "All"
     );
@@ -542,19 +529,7 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                         }`}
                     >
                         <Archive className="size-4 text-amber-500" />
-                        <span>Scrap & Disposal</span>
-                    </button>
-
-                    <button
-                        onClick={() => handleTabChange("subcontractors")}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                            activeTab === "subcontractors"
-                                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                                : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-                        }`}
-                    >
-                        <Building2 className="size-4" />
-                        <span>Subcontractor Custody</span>
+                        <span>Scrap &amp; Disposal</span>
                     </button>
 
                     {isAdmin && (
@@ -783,34 +758,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                 </div>
             )}
 
-            {activeTab === "subcontractors" && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-                    <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4">
-                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Active Subcontractors</span>
-                        <h3 className="text-2xl font-black mt-2">{summary.totalSubcontractors || total || 0}</h3>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Engaged with tooling</p>
-                    </Card>
-
-                    <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4">
-                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Equipment in Field</span>
-                        <h3 className="text-2xl font-black text-indigo-600 mt-2">{summary.totalToolsInField || 0}</h3>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Current contractor holding</p>
-                    </Card>
-
-                    <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4">
-                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Total Missing Tools</span>
-                        <h3 className="text-2xl font-black text-rose-600 mt-2">{summary.totalMissingTools || 0}</h3>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Lost under vendor custody</p>
-                    </Card>
-
-                    <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4">
-                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Avg Return Compliance</span>
-                        <h3 className="text-2xl font-black text-emerald-600 mt-2">{summary.averageComplianceRate || 100}%</h3>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">Fleet turnaround index</p>
-                    </Card>
-                </div>
-            )}
-
             {activeTab === "logins" && (
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
                     <Card className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md p-4">
@@ -890,7 +837,7 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                     )}
 
                     {/* Store Filter */}
-                    {activeTab !== "logins" && activeTab !== "subcontractors" && (
+                    {activeTab !== "logins" && (
                         <select
                             value={selectedStore}
                             disabled={selectedProject === "All"}
@@ -1026,19 +973,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                                 ))}
                             </select>
                         </>
-                    )}
-
-                    {activeTab === "subcontractors" && (
-                        <select
-                            value={complianceTier}
-                            onChange={e => { setComplianceTier(e.target.value); setPage(1); }}
-                            className="h-9 px-3 rounded-xl border border-input bg-background text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                        >
-                            <option value="All">All Compliance Ratings</option>
-                            <option value="High">High Return Rate (&ge; 90%)</option>
-                            <option value="Medium">Medium Return Rate (60-90%)</option>
-                            <option value="Low">Low / Defaulter (&lt; 60%)</option>
-                        </select>
                     )}
 
                     {activeTab === "logins" && (
@@ -1249,24 +1183,6 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                                         <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground">Disposal Status</th>
                                         <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground">Scrap Dealer</th>
                                         <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground">Disposal Challan</th>
-                                    </tr>
-                                </thead>
-                            )}
-
-                            {/* Subcontractor Table Head */}
-                            {activeTab === "subcontractors" && (
-                                <thead className="bg-muted/40 border-b border-border/60">
-                                    <tr>
-                                        {renderSortHeader("Subcontractor Name", "name")}
-                                        {renderSortHeader("Code", "code")}
-                                        <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground">Contact</th>
-                                        <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground text-center">DCs</th>
-                                        <th className="px-4 py-3 text-[11px] font-semibold uppercase text-muted-foreground text-center">RCs</th>
-                                        {renderSortHeader("Dispatched", "totalDispatched", "text-center")}
-                                        {renderSortHeader("Returned", "totalReturned", "text-center")}
-                                        {renderSortHeader("Missing", "totalMissing", "text-center")}
-                                        {renderSortHeader("In Field (Holding)", "holdingCount", "text-center")}
-                                        {renderSortHeader("Return Compliance", "returnComplianceRate", "text-center")}
                                     </tr>
                                 </thead>
                             )}
@@ -1532,43 +1448,7 @@ export function ReportsPage({ defaultTab }: ReportsPageProps) {
                                         );
                                     }
 
-                                    // 6. Subcontractors Row
-                                    if (activeTab === "subcontractors") {
-                                        const comp = item.returnComplianceRate;
-                                        return (
-                                            <tr key={item._id || idx} className="hover:bg-muted/30 transition-colors">
-                                                <td className="px-4 py-3 font-bold text-foreground">
-                                                    {item.name}
-                                                </td>
-                                                <td className="px-4 py-3 font-mono text-xs text-primary">{item.code}</td>
-                                                <td className="px-4 py-3 text-muted-foreground">
-                                                    <p className="font-medium text-foreground">{item.contactPerson}</p>
-                                                    <p className="text-[10px]">{item.contactPhone}</p>
-                                                </td>
-                                                <td className="px-4 py-3 text-center font-mono font-bold text-blue-600">{item.dcCount}</td>
-                                                <td className="px-4 py-3 text-center font-mono font-bold text-emerald-600">{item.rcCount}</td>
-                                                <td className="px-4 py-3 text-center font-mono">{item.totalDispatched}</td>
-                                                <td className="px-4 py-3 text-center font-mono text-emerald-600">{item.totalReturned}</td>
-                                                <td className="px-4 py-3 text-center font-mono text-rose-600 font-bold">{item.totalMissing}</td>
-                                                <td className="px-4 py-3 text-center font-mono font-black text-indigo-600 bg-indigo-500/5">
-                                                    {item.holdingCount}
-                                                </td>
-                                                <td className="px-4 py-3 text-center">
-                                                    <div className="flex items-center justify-center gap-1.5">
-                                                        <div className="w-16 h-2 rounded-full bg-muted overflow-hidden">
-                                                            <div
-                                                                className={`h-full ${comp >= 90 ? "bg-emerald-500" : comp >= 60 ? "bg-amber-500" : "bg-rose-500"}`}
-                                                                style={{ width: `${Math.min(100, Math.max(0, comp))}%` }}
-                                                            />
-                                                        </div>
-                                                        <span className="font-bold font-mono text-[11px]">{comp}%</span>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    }
-
-                                    // 7. Logins Row
+                                    // 6. Logins Row
                                     if (activeTab === "logins") {
                                         const isSuccess = item.status === "Success" || item.status === "Approved";
                                         const isPending = item.status === "Pending Approval";

@@ -34,7 +34,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { SearchIcon, Loader2, ArrowUpIcon, ArrowDownIcon, DownloadIcon, FileUp, SlidersHorizontal, RotateCcw, X, CheckSquare, Square, Truck, Edit3, Trash2, Printer, Archive, ArrowRightLeft, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Check, ClipboardCheck, Wrench } from "lucide-react"
+import { SearchIcon, Loader2, ArrowUpIcon, ArrowDownIcon, ArrowUpDown, DownloadIcon, FileUp, SlidersHorizontal, RotateCcw, X, CheckSquare, Square, Truck, Edit3, Trash2, Printer, Archive, ArrowRightLeft, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Check, ClipboardCheck, Wrench } from "lucide-react"
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { useParams, useNavigate, useLocation, useSearchParams } from "react-router-dom"
 import toolService from "@/services/tool.service"
@@ -67,22 +67,22 @@ const statusColors: Record<string, string> = {
 }
 
 const TOOL_COLUMNS = [
-    { key: "description", label: "Description" },
-    { key: "makeYear", label: "Make" },
-    { key: "capacity", label: "Capacity" },
-    { key: "safeWorkingLoad", label: "Safe Working Load" },
-    { key: "purchaserName", label: "Purchaser Name" },
-    { key: "supplierCode", label: "Supplier Code" },
-    { key: "dateOfSupply", label: "Date of Supply" },
-    { key: "validation", label: "Validation" },
-    { key: "toolType", label: "Tool Type" },
-    { key: "metalType", label: "Metal Type" },
-    { key: "toolVariant", label: "Tool Variant" },
-    { key: "purchaserContact", label: "Purchaser Contact" },
-    { key: "jobCode", label: "Job Code" },
-    { key: "jobDescription", label: "Job Description" },
-    { key: "currentSite", label: "Current Site" },
-    { key: "toolCode", label: "Item Code" }
+    { key: "description", label: "Description", minWidth: "min-w-[165px]" },
+    { key: "makeYear", label: "Make", minWidth: "min-w-[105px]" },
+    { key: "capacity", label: "Capacity", minWidth: "min-w-[120px]" },
+    { key: "safeWorkingLoad", label: "Safe Working Load", minWidth: "min-w-[185px]" },
+    { key: "purchaserName", label: "Purchaser Name", minWidth: "min-w-[165px]" },
+    { key: "supplierCode", label: "Supplier Code", minWidth: "min-w-[145px]" },
+    { key: "dateOfSupply", label: "Date of Supply", minWidth: "min-w-[155px]" },
+    { key: "validation", label: "Validation", minWidth: "min-w-[155px]" },
+    { key: "toolType", label: "Tool Type", minWidth: "min-w-[130px]" },
+    { key: "metalType", label: "Metal Type", minWidth: "min-w-[135px]" },
+    { key: "toolVariant", label: "Tool Variant", minWidth: "min-w-[140px]" },
+    { key: "purchaserContact", label: "Purchaser Contact", minWidth: "min-w-[175px]" },
+    { key: "jobCode", label: "Job Code", minWidth: "min-w-[125px]" },
+    { key: "jobDescription", label: "Job Description", minWidth: "min-w-[165px]" },
+    { key: "currentSite", label: "Current Site", minWidth: "min-w-[145px]" },
+    { key: "toolCode", label: "Item Code", minWidth: "min-w-[130px]" }
 ];
 
 const PAGE_SIZE_OPTIONS = [15, 30, 50, 70, 100];
@@ -601,6 +601,7 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
     }, [requestedSearchTokens, tools]);
 
     const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+    const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
     const [advancedFilters, setAdvancedFilters] = useState<Record<string, string>>({
         description: "",
         toolId: "",
@@ -653,6 +654,7 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
 
     const activeFilterCount =
         Object.values(advancedFilters).filter(val => val.trim() !== "").length +
+        Object.values(columnFilters).filter(val => val.trim() !== "").length +
         (!isAllToolsMode && category !== "All" ? 1 : 0) +
         (status !== "All" ? 1 : 0) +
         (printStatus !== "All" ? 1 : 0) +
@@ -685,6 +687,7 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
         setExpiryFilter("All");
         setSelectedProject("All");
         setSelectedStore("All");
+        setColumnFilters({});
         setAdvancedFilters(emptyFilters);
         setDraftCategory("All");
         setDraftStatus("All");
@@ -693,6 +696,23 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
         setDraftAdvancedFilters(emptyFilters);
         setPage(1);
         toast.success("Filters reset");
+    };
+
+    const handleColumnSearchChange = (field: string, value: string) => {
+        if (field === "status" && !value && status !== "All") {
+            setStatus("All");
+        }
+        if (field === "printStatus" && !value && printStatus !== "All") {
+            setPrintStatus("All");
+        }
+        if (field === "validation" && !value && advancedFilters.validityPeriod) {
+            setAdvancedFilters(prev => ({ ...prev, validityPeriod: "" }));
+        }
+        setColumnFilters(prev => ({
+            ...prev,
+            [field]: value
+        }));
+        setPage(1);
     };
 
     const handleDraftAdvancedFilterChange = (field: string, value: string) => {
@@ -734,10 +754,11 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
     const getOptionsForField = useCallback((field: string, defaultOptions?: string[]): string[] => {
         if (field === 'validityPeriod' || field === 'validation' || field === 'validity') {
             const formValidationField = formSchema?.fields?.find((f: any) => f.name === 'validation' || f.name === 'validityPeriod');
-            if (formValidationField?.options && Array.isArray(formValidationField.options) && formValidationField.options.length > 0) {
-                return formValidationField.options;
-            }
-            return ["1 Year", "2 Years", "3 Years"];
+            const schemaOpts = (formValidationField?.options && Array.isArray(formValidationField.options) && formValidationField.options.length > 0)
+                ? formValidationField.options
+                : ["1 Year", "2 Years", "3 Years"];
+            const backendValOpts = [...(filterOptions['validation'] || []), ...(filterOptions['validityPeriod'] || [])];
+            return Array.from(new Set([...schemaOpts, ...backendValOpts].filter((v) => v && String(v).trim() !== "" && v !== "N/A" && v !== "-")));
         }
         if (field === 'status') {
             return ["Available", "Moving", "Missing", "Repair"];
@@ -760,7 +781,9 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
             a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })
         );
         return combined;
-    }, [filterOptions, tools]);
+    }, [filterOptions, tools, formSchema]);
+
+    const validationFilterOptions = useMemo(() => getOptionsForField('validation'), [getOptionsForField]);
 
     const toolTypeOptions = useMemo(() => getOptionsForField('toolType'), [getOptionsForField]);
     const statusAndPrintOptions = useMemo(() => [
@@ -815,6 +838,41 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
     const [sortBy, setSortBy] = useState("serialNumber");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
+    const buildFilterQueryParams = useCallback(() => {
+        const queryParams: Record<string, string> = {
+            search,
+            category,
+            status: columnFilters.status?.trim() || status,
+            ...advancedFilters
+        };
+        Object.entries(columnFilters).forEach(([k, v]) => {
+            if (v && v.trim() !== "") {
+                queryParams[k] = v.trim();
+            }
+        });
+        if (columnFilters.validation?.trim()) {
+            queryParams.validityPeriod = columnFilters.validation.trim();
+        }
+        if (columnFilters.printStatus?.trim()) {
+            queryParams.printStatus = columnFilters.printStatus.trim();
+        } else if (printStatus && printStatus !== "All") {
+            queryParams.printStatus = printStatus;
+        }
+        if (expiryFilter && expiryFilter !== "All") {
+            queryParams.expiryStatus = expiryFilter;
+        }
+        if (isAllToolsMode) {
+            if (selectedProject && selectedProject !== "All") {
+                queryParams.projectId = selectedProject;
+            }
+            if (selectedStore && selectedStore !== "All") {
+                queryParams.storeFilter = selectedStore;
+                queryParams.selectedStoreId = selectedStore;
+            }
+        }
+        return queryParams;
+    }, [search, category, status, printStatus, expiryFilter, advancedFilters, columnFilters, isAllToolsMode, selectedProject, selectedStore]);
+
     const fetchTools = useCallback(async () => {
         if (!storeId) return;
         setLoading(true);
@@ -822,28 +880,10 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
             const queryParams: Record<string, string> = {
                 page: page.toString(),
                 limit: limit.toString(),
-                search,
-                category,
-                status,
                 sortBy,
                 sortOrder,
-                ...advancedFilters
+                ...buildFilterQueryParams()
             };
-            if (printStatus && printStatus !== "All") {
-                queryParams.printStatus = printStatus;
-            }
-            if (expiryFilter && expiryFilter !== "All") {
-                queryParams.expiryStatus = expiryFilter;
-            }
-            if (isAllToolsMode) {
-                if (selectedProject && selectedProject !== "All") {
-                    queryParams.projectId = selectedProject;
-                }
-                if (selectedStore && selectedStore !== "All") {
-                    queryParams.storeFilter = selectedStore;
-                    queryParams.selectedStoreId = selectedStore;
-                }
-            }
             const data = await toolService.getToolsByStore(storeId, queryParams);
             if (data?.success) {
                 setTools(data.data || []);
@@ -878,7 +918,7 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
         } finally {
             setLoading(false);
         }
-    }, [storeId, page, limit, search, category, status, printStatus, expiryFilter, sortBy, sortOrder, advancedFilters, isAllToolsMode, selectedProject, selectedStore]);
+    }, [storeId, page, limit, sortBy, sortOrder, buildFilterQueryParams]);
 
     // On initial mount/refresh, fetch immediately without 300ms penalty; debounce subsequent filter/search keystrokes
     useEffect(() => {
@@ -930,10 +970,103 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
 
     const renderSortIcon = (field: string) => {
         const isMatch = sortBy === field || (sortBy === 'serialNumber' && (field === 'toolId' || field === 'systemId'));
-        if (!isMatch) return <span className="w-4 h-4 ml-1 opacity-0 group-hover:opacity-30 transition-opacity" />;
+        if (!isMatch) return <ArrowUpDown className="size-3 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />;
         return sortOrder === "asc"
-            ? <ArrowUpIcon className="size-3.5 ml-1 text-primary animate-in slide-in-from-bottom-1" />
-            : <ArrowDownIcon className="size-3.5 ml-1 text-primary animate-in slide-in-from-top-1" />;
+            ? <ArrowUpIcon className="size-3.5 text-primary animate-in slide-in-from-bottom-1" />
+            : <ArrowDownIcon className="size-3.5 text-primary animate-in slide-in-from-top-1" />;
+    };
+
+    const renderSearchableHeader = (searchKey: string, sortKey: string, label: string, minWidth: string) => {
+        const val = columnFilters[searchKey] || "";
+        return (
+            <th key={searchKey} className={`px-2 py-1.5 select-none align-middle ${minWidth}`}>
+                <div className="flex items-center gap-1 h-7 px-2 rounded-md border border-border/70 bg-background/85 hover:bg-background focus-within:bg-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30 transition-all shadow-2xs">
+                    <SearchIcon className="size-3 text-muted-foreground/65 shrink-0" />
+                    <input
+                        type="text"
+                        value={val}
+                        onChange={(e) => handleColumnSearchChange(searchKey, e.target.value)}
+                        placeholder={label}
+                        aria-label={`Search ${label}`}
+                        className="w-full min-w-0 bg-transparent text-[11px] font-medium normal-case text-foreground placeholder:uppercase placeholder:text-[10px] sm:placeholder:text-[11px] placeholder:tracking-wider placeholder:font-semibold placeholder:text-muted-foreground focus:outline-none"
+                    />
+                    {val && (
+                        <button
+                            type="button"
+                            onClick={() => handleColumnSearchChange(searchKey, "")}
+                            className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                            title={`Clear ${label}`}
+                        >
+                            <X className="size-3" />
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => handleSort(sortKey)}
+                        className="group shrink-0 pl-0.5 text-muted-foreground hover:text-primary transition-colors cursor-pointer flex items-center"
+                        title={`Sort by ${label}`}
+                    >
+                        {renderSortIcon(sortKey)}
+                    </button>
+                </div>
+            </th>
+        );
+    };
+
+    const renderDropdownHeader = (
+        searchKey: string,
+        sortKey: string,
+        label: string,
+        options: string[],
+        allLabel: string,
+        minWidth: string,
+        syncedFallbackValue: string = ""
+    ) => {
+        const rawVal = columnFilters[searchKey]?.trim() || syncedFallbackValue;
+        const effectiveValue = rawVal || "All";
+        const isFiltered = effectiveValue !== "All" && effectiveValue !== "";
+
+        return (
+            <th key={searchKey} className={`px-2 py-1.5 select-none align-middle ${minWidth}`}>
+                <div className={`flex items-center gap-1 h-7 pl-2 pr-1.5 rounded-md border bg-background/85 hover:bg-background focus-within:bg-background transition-all shadow-2xs ${isFiltered ? "border-primary/70 ring-1 ring-primary/20" : "border-border/70"}`}>
+                    <SearchIcon className={`size-3 shrink-0 ${isFiltered ? "text-primary" : "text-muted-foreground/65"}`} />
+                    <SearchableSelect
+                        value={effectiveValue}
+                        onValueChange={(val) => handleColumnSearchChange(searchKey, val === "All" ? "" : val)}
+                        options={options}
+                        placeholder={label}
+                        triggerPlaceholder={label}
+                        searchPlaceholder={`Search ${label.toLowerCase()}...`}
+                        allLabel={allLabel}
+                        allValue="All"
+                        className="h-full flex-1 min-w-0 border-0 bg-transparent shadow-none px-0.5 py-0 hover:bg-transparent focus:ring-0"
+                        triggerTextClassName={
+                            isFiltered
+                                ? "text-[11px] font-semibold text-primary normal-case"
+                                : "text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+                        }
+                    />
+                    {isFiltered && (
+                        <button
+                            type="button"
+                            onClick={() => handleColumnSearchChange(searchKey, "")}
+                            className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
+                            title={`Clear ${label}`}
+                        >
+                            <X className="size-3" />
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        onClick={() => handleSort(sortKey)}
+                        className="group shrink-0 pl-0.5 text-muted-foreground hover:text-primary transition-colors cursor-pointer flex items-center"
+                        title={`Sort by ${label}`}
+                    >
+                        {renderSortIcon(sortKey)}
+                    </button>
+                </div>
+            </th>
+        );
     };
 
     const isAllFilteredSelected = total > 0 && selectedToolIds.size >= total;
@@ -963,27 +1096,9 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
         try {
             setIsSelectingAll(true);
             const queryParams: Record<string, string> = {
-                search,
-                category,
-                status,
-                ...advancedFilters,
+                ...buildFilterQueryParams(),
                 allIds: "true"
             };
-            if (printStatus && printStatus !== "All") {
-                queryParams.printStatus = printStatus;
-            }
-            if (expiryFilter && expiryFilter !== "All") {
-                queryParams.expiryStatus = expiryFilter;
-            }
-            if (isAllToolsMode) {
-                if (selectedProject && selectedProject !== "All") {
-                    queryParams.projectId = selectedProject;
-                }
-                if (selectedStore && selectedStore !== "All") {
-                    queryParams.storeFilter = selectedStore;
-                    queryParams.selectedStoreId = selectedStore;
-                }
-            }
             const res = await toolService.getToolsByStore(storeId, queryParams);
             const filteredTools = res.data || [];
             const nextIds = new Set<string>();
@@ -1037,30 +1152,12 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
         setExporting(true);
         try {
             const queryParams: Record<string, string> = {
-                search,
-                category,
-                status,
                 sortBy,
                 sortOrder,
                 exportScope,
                 exportType,
-                ...advancedFilters
+                ...(exportScope === "filtered" ? buildFilterQueryParams() : {})
             };
-            if (printStatus && printStatus !== "All") {
-                queryParams.printStatus = printStatus;
-            }
-            if (expiryFilter && expiryFilter !== "All") {
-                queryParams.expiryStatus = expiryFilter;
-            }
-            if (isAllToolsMode) {
-                if (selectedProject && selectedProject !== "All") {
-                    queryParams.projectId = selectedProject;
-                }
-                if (selectedStore && selectedStore !== "All") {
-                    queryParams.storeFilter = selectedStore;
-                    queryParams.selectedStoreId = selectedStore;
-                }
-            }
             const blob = await toolService.exportTools(storeId, queryParams);
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
@@ -1677,20 +1774,38 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
                                                 )}
                                             </button>
                                         </th>
-                                        <th className="px-3.5 py-2 cursor-pointer select-none group hover:bg-muted/60 transition-colors" onClick={() => handleSort('toolId')}>
-                                            <div className="flex items-center">System ID {renderSortIcon('toolId')}</div>
-                                        </th>
-                                        <th className="px-3.5 py-2 cursor-pointer select-none group hover:bg-muted/60 transition-colors" onClick={() => handleSort('status')}>
-                                            <div className="flex items-center">Status {renderSortIcon('status')}</div>
-                                        </th>
-                                        <th className="px-3.5 py-2 cursor-pointer select-none group hover:bg-muted/60 transition-colors" onClick={() => handleSort('isPrinted')}>
-                                            <div className="flex items-center">Print Status {renderSortIcon('isPrinted')}</div>
-                                        </th>
-                                        {TOOL_COLUMNS.map((col) => (
-                                            <th key={col.key} className="px-3.5 py-2 cursor-pointer select-none group hover:bg-muted/60 transition-colors" onClick={() => handleSort(col.key)}>
-                                                <div className="flex items-center">{col.label} {renderSortIcon(col.key)}</div>
-                                            </th>
-                                        ))}
+                                        {renderSearchableHeader("toolId", "toolId", "System ID", "min-w-[165px]")}
+                                        {renderDropdownHeader(
+                                            "status",
+                                            "status",
+                                            "Status",
+                                            ["Available", "Moving", "Missing", "Repair"],
+                                            "All Status",
+                                            "min-w-[140px]",
+                                            status !== "All" ? status : ""
+                                        )}
+                                        {renderDropdownHeader(
+                                            "printStatus",
+                                            "isPrinted",
+                                            "Print Status",
+                                            ["Printed", "Not Printed"],
+                                            "All Print Status",
+                                            "min-w-[165px]",
+                                            printStatus !== "All" ? printStatus : ""
+                                        )}
+                                        {TOOL_COLUMNS.map((col) =>
+                                            col.key === "validation"
+                                                ? renderDropdownHeader(
+                                                    "validation",
+                                                    "validation",
+                                                    col.label,
+                                                    validationFilterOptions,
+                                                    "All Validation",
+                                                    col.minWidth,
+                                                    advancedFilters.validityPeriod || ""
+                                                )
+                                                : renderSearchableHeader(col.key, col.key, col.label, col.minWidth)
+                                        )}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/40">
@@ -1830,7 +1945,7 @@ export function StoreToolsPage({ overrideStoreId }: { overrideStoreId?: string }
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => { setSearch(""); setCategory("All"); setStatus("All"); setPrintStatus("All"); }}
+                                        onClick={resetAllFilters}
                                     >
                                         Clear all filters
                                     </Button>

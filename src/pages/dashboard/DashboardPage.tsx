@@ -16,14 +16,13 @@ import {
 import dashboardService from "@/services/dashboard.service";
 import type {
     ExecutiveDashboardData,
-    DashboardFilterParams,
-    AlertItem
+    DashboardFilterParams
 } from "@/services/dashboard.service";
 
 import SummaryCardsGrid from "@/components/dashboard/SummaryCardsGrid";
-import AlertsActionRequired from "@/components/dashboard/AlertsActionRequired";
+import ToolsAnalyticsChart from "@/components/dashboard/ToolsAnalyticsChart";
 import RecentActivityFeed from "@/components/dashboard/RecentActivityFeed";
-import ToolLifeExtensionModal from "@/components/dashboard/ToolLifeExtensionModal";
+import ChallanOverviewSection from "@/components/dashboard/ChallanOverviewSection";
 
 export function DashboardPage() {
     const navigate = useNavigate();
@@ -48,12 +47,6 @@ export function DashboardPage() {
     const [loading, setLoading] = useState<boolean>(
         () => !dashboardService.getCachedStats()
     );
-
-    // Alert / Life Extension Modal State
-    const [extensionModalOpen, setExtensionModalOpen] = useState(false);
-    const [selectedToolForExtension, setSelectedToolForExtension] = useState<{ id: string; dbId?: string; code?: string }>({
-        id: "T-001"
-    });
 
     const isRestricted = Boolean(
         user &&
@@ -109,29 +102,6 @@ export function DashboardPage() {
         }
     }, [user]);
 
-    const handleAlertClick = (alert: AlertItem) => {
-        if ((alert.type || "").toLowerCase().includes("expired")) {
-            return;
-        }
-        if (alert.type.includes("Inspection")) {
-            setSelectedToolForExtension({
-                id: alert.toolId || "T-TOOL",
-                dbId: alert.toolDbId
-            });
-            setExtensionModalOpen(true);
-        } else if (alert.toolDbId) {
-            const params = new URLSearchParams();
-            const projId = alert.project?._id || alert.project;
-            const storeId = alert.store?._id || alert.store;
-            if (projId) params.set('projectId', String(projId));
-            if (storeId) params.set('storeId', String(storeId));
-            const queryStr = params.toString() ? `?${params.toString()}` : '';
-            navigate(`/vt/${encodeURIComponent(alert.toolId || alert.toolDbId)}${queryStr}`);
-        } else {
-            toast.info(`${alert.title}: ${alert.message}`);
-        }
-    };
-
     if (isRestricted) {
         const targetPath = getDefaultAllowedPath(user);
         if (targetPath && targetPath !== "/dashboard" && targetPath !== "/no-access") {
@@ -162,7 +132,7 @@ export function DashboardPage() {
     }
 
     return (
-        <div className="w-full h-full flex-1 flex flex-col space-y-2 pt-0.5 pb-0 print:p-0 animate-in fade-in duration-300 min-h-0">
+        <div className="w-full flex flex-col space-y-3 pt-0.5 pb-4 print:p-0 animate-in fade-in duration-300">
             {/* Executive Command Center Hero Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1.5 border-b border-border/40 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
@@ -210,14 +180,11 @@ export function DashboardPage() {
                 <SummaryCardsGrid data={dashboardData.summaryCards} />
             </div>
 
-            {/* 2. Critical Operational Alerts & Recent Activity Feed */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch flex-1 min-h-[300px] lg:min-h-0">
-                {/* Critical Operational Alerts */}
+            {/* 2. Tools Overview Analytics (Pie & Bar Charts) & Recent Activity Feed */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-[430px] min-h-[340px]">
+                {/* Tools Overview Pie & Bar Chart */}
                 <div className="lg:col-span-6 flex flex-col min-h-0 h-full">
-                    <AlertsActionRequired
-                        alerts={dashboardData.alerts}
-                        onAlertClick={handleAlertClick}
-                    />
+                    <ToolsAnalyticsChart data={dashboardData.summaryCards} />
                 </div>
 
                 {/* Recent Activity Audit Feed */}
@@ -228,15 +195,10 @@ export function DashboardPage() {
                 </div>
             </div>
 
-            {/* Life Extension Modal */}
-            <ToolLifeExtensionModal
-                open={extensionModalOpen}
-                onOpenChange={setExtensionModalOpen}
-                toolId={selectedToolForExtension.id}
-                toolDbId={selectedToolForExtension.dbId}
-                toolCode={selectedToolForExtension.code}
-                onSuccess={() => loadStats(filters)}
-            />
+            {/* 3. Challan Overview Analytics (DC, RC & Other Challans across This Month & Previous Months) */}
+            <div className="shrink-0">
+                <ChallanOverviewSection records={dashboardData.challanRecords || []} />
+            </div>
         </div>
     );
 }

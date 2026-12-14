@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import toolService from "@/services/tool.service";
+import { buildApiUrl } from "@/lib/axios";
 import { toast } from "sonner";
 import { 
     FileUp, FileDown, Loader2, UploadCloud, AlertCircle, 
@@ -135,13 +136,14 @@ export function ImportToolsPage() {
             if (data.success) {
                 setProgress({ percentage: 0, processedCount: 0, successCount: 0, failedCount: 0, totalToProcess: data.data.totalToProcess, failedRows: [] });
                 setStep('processing');
-                // Connect SSE
-                const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
-                const token = localStorage.getItem('token') || '';
+                // Connect SSE using HttpOnly session cookie (avoids leaking JWT in URL query string)
                 if (eventSourceRef.current) {
                     eventSourceRef.current.close();
                 }
-                const es = new EventSource(`${baseUrl}/api/stores/${storeId}/tools/bulk-import/jobs/${jobId}/progress?token=${token}`);
+                const es = new EventSource(
+                    buildApiUrl(`/api/stores/${encodeURIComponent(storeId)}/tools/bulk-import/jobs/${encodeURIComponent(jobId)}/progress`),
+                    { withCredentials: true }
+                );
                 eventSourceRef.current = es;
 
                 es.onmessage = (event) => {

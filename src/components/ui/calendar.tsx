@@ -6,6 +6,8 @@ export interface CalendarProps {
   className?: string
   selected?: Date | string | null
   onSelect?: (date: Date, dateString: string) => void
+  rangeStart?: Date | string | null
+  rangeEnd?: Date | string | null
   minDate?: Date | string
   maxDate?: Date | string
   disabled?: (date: Date) => boolean
@@ -54,12 +56,16 @@ export function Calendar({
   className,
   selected,
   onSelect,
+  rangeStart,
+  rangeEnd,
   minDate,
   maxDate,
   disabled,
   initialDate,
 }: CalendarProps) {
   const selectedDate = React.useMemo(() => toDate(selected), [selected])
+  const parsedRangeStart = React.useMemo(() => toDate(rangeStart), [rangeStart])
+  const parsedRangeEnd = React.useMemo(() => toDate(rangeEnd), [rangeEnd])
   const parsedMinDate = React.useMemo(() => toDate(minDate), [minDate])
   const parsedMaxDate = React.useMemo(() => toDate(maxDate), [maxDate])
 
@@ -120,6 +126,9 @@ export function Calendar({
     isCurrentMonth: boolean
     isDisabled: boolean
     isSelected: boolean
+    isRangeStart: boolean
+    isRangeEnd: boolean
+    isInRange: boolean
     isToday: boolean
   }> = []
 
@@ -133,11 +142,21 @@ export function Calendar({
       isCurrentMonth: false,
       isDisabled: true,
       isSelected: isSameDay(prevMonthDate, selectedDate),
+      isRangeStart: false,
+      isRangeEnd: false,
+      isInRange: false,
       isToday: isSameDay(prevMonthDate, today),
     })
   }
 
   // Days of current month
+  const rangeStartDay = parsedRangeStart
+    ? new Date(parsedRangeStart.getFullYear(), parsedRangeStart.getMonth(), parsedRangeStart.getDate()).getTime()
+    : null
+  const rangeEndDay = parsedRangeEnd
+    ? new Date(parsedRangeEnd.getFullYear(), parsedRangeEnd.getMonth(), parsedRangeEnd.getDate()).getTime()
+    : null
+
   for (let day = 1; day <= daysInMonth; day++) {
     const date = new Date(currentYear, currentMonth, day)
     let isDisabled = false
@@ -156,12 +175,24 @@ export function Calendar({
       isDisabled = true
     }
 
+    const dayTime = date.getTime()
+    const isRangeStart = rangeStartDay !== null && dayTime === rangeStartDay
+    const isRangeEnd = rangeEndDay !== null && dayTime === rangeEndDay
+    const isInRange =
+      rangeStartDay !== null &&
+      rangeEndDay !== null &&
+      dayTime > Math.min(rangeStartDay, rangeEndDay) &&
+      dayTime < Math.max(rangeStartDay, rangeEndDay)
+
     cells.push({
       date,
       dayNumber: day,
       isCurrentMonth: true,
       isDisabled,
       isSelected: isSameDay(date, selectedDate),
+      isRangeStart,
+      isRangeEnd,
+      isInRange,
       isToday: isSameDay(date, today),
     })
   }
@@ -176,6 +207,9 @@ export function Calendar({
       isCurrentMonth: false,
       isDisabled: true,
       isSelected: isSameDay(nextMonthDate, selectedDate),
+      isRangeStart: false,
+      isRangeEnd: false,
+      isInRange: false,
       isToday: isSameDay(nextMonthDate, today),
     })
   }
@@ -281,7 +315,11 @@ export function Calendar({
               onClick={() => onSelect?.(cell.date, formatDateString(cell.date))}
               className={cn(
                 "size-8 text-xs rounded-lg flex items-center justify-center transition-all cursor-pointer font-medium",
-                cell.isSelected
+                cell.isRangeStart || cell.isRangeEnd
+                  ? "bg-indigo-600 text-white font-bold shadow-xs hover:bg-indigo-700 hover:text-white ring-2 ring-indigo-500/30"
+                  : cell.isInRange
+                  ? "bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 rounded-md"
+                  : cell.isSelected
                   ? "bg-emerald-600 text-white font-bold shadow-xs hover:bg-emerald-700 hover:text-white ring-2 ring-emerald-500/30"
                   : cell.isToday
                   ? "border border-emerald-500/60 font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-muted"

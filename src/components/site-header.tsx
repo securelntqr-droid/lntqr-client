@@ -1,5 +1,3 @@
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger } from "@/components/ui/sidebar"
 import { useLocation, Link } from "react-router-dom"
 import {
     Breadcrumb,
@@ -256,7 +254,7 @@ const getPageDetails = (pathname: string, state?: any, lastBreadcrumbLabel?: str
         description: `Overview and management controls for ${title.toLowerCase()}.`
     };
 };
-import { ChevronRightIcon, MoreVertical, Info } from "lucide-react"
+import { ChevronRightIcon, Info } from "lucide-react"
 import { NotificationBell } from "@/components/notifications/NotificationBell"
 
 const generateBreadcrumbs = (pathname: string, state?: any): Array<{ label: string, href: string }> => {

@@ -1,4 +1,4 @@
-import api from "@/lib/axios";
+import api, { buildApiUrl } from "@/lib/axios";
 
 export type ProfileType = "Subcontractor" | "ScrapDealer" | "Supplier";
 
@@ -115,8 +115,7 @@ class ProfileService {
     }
 
     getDocumentDownloadUrl(filename: string) {
-        const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-        return `${baseUrl}/api/profiles/documents/file/${filename}`;
+        return buildApiUrl(`/api/profiles/documents/file/${encodeURIComponent(filename)}`);
     }
 }
 

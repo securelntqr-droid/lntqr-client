@@ -29,7 +29,21 @@ import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import formService from "@/services/form.service"
 
-export const isPermanentRequiredField = (field: any): boolean => {
+const PERMANENT_FIELD_FORM_SLUGS = new Set([
+    'user-admin-form',
+    'subuser-form',
+    'subcontractor-form',
+    'scrap-dealer-form',
+    'supplier-form',
+    'guest-user-form',
+]);
+
+export const isPermanentRequiredField = (field: any, formSlug?: string): boolean => {
+    const normalizedSlug = String(formSlug || '').toLowerCase().trim();
+    if (normalizedSlug && !PERMANENT_FIELD_FORM_SLUGS.has(normalizedSlug)) {
+        return false;
+    }
+
     const name = String(field?.name || field?.id || '').toLowerCase().trim();
     const label = String(field?.label || '').toLowerCase().trim();
 
@@ -83,7 +97,7 @@ export function FormEditor({ form, onBack, onSave }: { form: any; onBack: () => 
                 if (isDateField) {
                     vals = vals.filter((v: any) => v.type !== 'alphanumeric');
                 }
-                if (isPermanentRequiredField(f)) {
+                if (isPermanentRequiredField(f, form?.slug)) {
                     if (!vals.some((v: any) => v.type === 'required')) {
                         vals.push({ type: 'required', message: `${(f.label || f.name).trim()} is required` });
                     }
@@ -105,7 +119,7 @@ export function FormEditor({ form, onBack, onSave }: { form: any; onBack: () => 
         }
 
         const sanitizedFields = fields.map((f, idx) => {
-            const isPermanent = isPermanentRequiredField(f);
+            const isPermanent = isPermanentRequiredField(f, form?.slug);
             const isReq = isPermanent || Boolean(f.required || (Array.isArray(f.validations) && f.validations.some(v => v.type === 'required')));
             let vals = f.validations ? [...f.validations] : [];
             if (isReq) {
@@ -188,7 +202,7 @@ export function FormEditor({ form, onBack, onSave }: { form: any; onBack: () => 
 
     const handleRemoveField = async (id: string, label: string) => {
         const field = fields.find(f => f.id === id);
-        if (field && isPermanentRequiredField(field)) {
+        if (field && isPermanentRequiredField(field, form?.slug)) {
             toast.error(`"${label}" is a core required field and cannot be deleted.`);
             return;
         }
@@ -308,7 +322,7 @@ export function FormEditor({ form, onBack, onSave }: { form: any; onBack: () => 
 
                         {/* Horizontal Field Rows */}
                         {fields.sort((a, b) => a.order - b.order).map((field, index) => {
-                            const isPermanent = isPermanentRequiredField(field)
+                            const isPermanent = isPermanentRequiredField(field, form?.slug)
                             const isRequired = isPermanent || Boolean(field.required || (field.validations && field.validations.some(v => v.type === 'required')))
                             const isOptionsOpen = expandedOptionsId === field.id
                             const isSettingsOpen = expandedSettingsId === field.id

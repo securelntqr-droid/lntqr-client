@@ -68,9 +68,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     stores: u.stores || []
                 })
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Failed to refresh session permissions:", error)
+            const status = error?.response?.status
+            if (status === 401 || status === 403) {
+                eraseCookie("token")
+                localStorage.removeItem("token")
+                localStorage.removeItem("allowedPages")
+                eraseCookie("username")
+                eraseCookie("role")
+                eraseCookie("user_id")
+                eraseCookie("email")
+                eraseCookie("id")
+                setUser(null)
+                setToken(null)
+            }
         }
+    }, [])
+
+    React.useEffect(() => {
+        const handleUnauthorized = () => {
+            eraseCookie("token")
+            localStorage.removeItem("token")
+            localStorage.removeItem("allowedPages")
+            eraseCookie("username")
+            eraseCookie("role")
+            eraseCookie("user_id")
+            eraseCookie("email")
+            eraseCookie("id")
+            setUser(null)
+            setToken(null)
+        }
+        window.addEventListener("lt:unauthorized", handleUnauthorized)
+        return () => window.removeEventListener("lt:unauthorized", handleUnauthorized)
     }, [])
 
     React.useEffect(() => {
