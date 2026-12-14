@@ -28,7 +28,7 @@ import userService from "@/services/user.service"
 import type { UserRecord } from "@/services/user.service"
 import formService from "@/services/form.service"
 import { toast } from "sonner"
-import { validateEmail, validateIndianMobile } from "@/utils/validation"
+import { validateCorporateEmail, validateIndianMobile } from "@/utils/validation"
 import { ADMIN_ALL_ALLOWED_PAGES } from "@/utils/navigation"
 import { DatePickerField } from "@/components/DynamicForm/DynamicField"
 
@@ -42,7 +42,7 @@ interface UserFormModalProps {
 const DEFAULT_USER_FIELDS = [
     { id: 'name', name: 'name', label: 'Full Name', type: 'text', placeholder: 'e.g. Rajesh Kumar', validations: [{ type: 'required' }], order: 0 },
     { id: 'user_id', name: 'user_id', label: 'Employee / User ID', type: 'text', placeholder: 'e.g. EMP-10492', validations: [{ type: 'required' }], order: 1 },
-    { id: 'email', name: 'email', label: 'Email Address', type: 'email', placeholder: 'e.g. rajesh.k@larsentoubro.com', validations: [{ type: 'required' }, { type: 'email' }], order: 2 },
+    { id: 'email', name: 'email', label: 'Email Address', type: 'email', placeholder: 'e.g. rajesh.k@lntecc.com', validations: [{ type: 'required' }, { type: 'email' }], order: 2 },
     { id: 'phonenumber', name: 'phonenumber', label: 'Phone Number', type: 'text', placeholder: 'e.g. +91 98765 43210', validations: [{ type: 'required' }], order: 3 },
     { id: 'role', name: 'role', label: 'System Role (RBAC)', type: 'select', options: [{ label: 'User', value: 'User' }, { label: 'Admin', value: 'Admin' }], validations: [{ type: 'required' }], order: 4 },
     { id: 'status', name: 'status', label: 'Account Status', type: 'select', options: [{ label: 'Active', value: 'Active' }, { label: 'Inactive', value: 'Inactive' }], order: 5 }
@@ -161,13 +161,13 @@ export function UserFormModal({
                 }
             }
 
-            // Strict email validation
+            // Strict corporate email validation (@lntecc.com)
             if (field.name === "email" || field.type === "email") {
                 const cleanEmail = String(val || "").trim().toLowerCase()
                 if (cleanEmail || isFieldRequired) {
-                    const emailCheck = validateEmail(cleanEmail)
+                    const emailCheck = validateCorporateEmail(cleanEmail)
                     if (!emailCheck.isValid) {
-                        toast.error(emailCheck.error || "Email address must contain '@' and '.'.")
+                        toast.error(emailCheck.error || "Only @lntecc.com email addresses are allowed.")
                         return
                     }
                 }
@@ -179,9 +179,9 @@ export function UserFormModal({
             const role = formData.role || "User"
             const cleanEmail = (formData.email || "").trim().toLowerCase()
             if (cleanEmail) {
-                const emailCheck = validateEmail(cleanEmail)
+                const emailCheck = validateCorporateEmail(cleanEmail)
                 if (!emailCheck.isValid) {
-                    toast.error(emailCheck.error || "Email address must contain '@' and '.'.")
+                    toast.error(emailCheck.error || "Only @lntecc.com email addresses are allowed.")
                     return
                 }
             }

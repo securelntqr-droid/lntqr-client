@@ -40,7 +40,7 @@ import projectService from "@/services/project.service"
 import storeService from "@/services/store.service"
 import { useAuth } from "@/contexts/AuthContext"
 import { toast } from "sonner"
-import { validateEmail } from "@/utils/validation"
+import { validateCorporateEmail } from "@/utils/validation"
 import { hasPagePermission, normalizeAllowedPages } from "@/utils/navigation"
 
 interface SubuserFormModalProps {
@@ -320,9 +320,9 @@ export function SubuserFormModal({
             return
         }
 
-        const emailCheck = validateEmail(cleanEmail)
+        const emailCheck = validateCorporateEmail(cleanEmail)
         if (!emailCheck.isValid) {
-            toast.error(emailCheck.error || "Email address must contain '@' and '.'.")
+            toast.error(emailCheck.error || "Only @lntecc.com email addresses are allowed.")
             return
         }
 
@@ -548,7 +548,7 @@ export function SubuserFormModal({
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="e.g. suresh.sub@larsentoubro.com"
+                                            placeholder="e.g. suresh.sub@lntecc.com"
                                             className="h-7.5 sm:h-8 rounded-lg bg-background border-border/70 text-xs font-medium px-2.5"
                                             required
                                         />

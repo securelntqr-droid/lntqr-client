@@ -31,7 +31,7 @@ import {
   Smartphone,
   AlertCircle
 } from "lucide-react"
-import { validateEmail, cleanAndFormatIndianMobile } from "@/utils/validation"
+import { validateCorporateEmail, cleanAndFormatIndianMobile } from "@/utils/validation"
 
 export function LoginForm({
   className,
@@ -66,9 +66,9 @@ export function LoginForm({
     setError(null)
 
     const normalizedEmail = email.trim().toLowerCase()
-    const emailCheck = validateEmail(normalizedEmail)
+    const emailCheck = validateCorporateEmail(normalizedEmail)
     if (!emailCheck.isValid) {
-      setError(emailCheck.error || "Email address must contain '@' and '.'.")
+      setError(emailCheck.error || "Only @lntecc.com email addresses are allowed.")
       return
     }
 
@@ -105,9 +105,9 @@ export function LoginForm({
     setError(null)
 
     const normalizedEmail = email.trim().toLowerCase()
-    const emailCheck = validateEmail(normalizedEmail)
+    const emailCheck = validateCorporateEmail(normalizedEmail)
     if (!emailCheck.isValid) {
-      const err = emailCheck.error || "Email address must contain '@' and '.'."
+      const err = emailCheck.error || "Only @lntecc.com email addresses are allowed."
       setError(err)
       toast.error(err)
       return
@@ -325,7 +325,7 @@ export function LoginForm({
                     <Input
                       id="email"
                       type="email"
-                      placeholder="e.g. name@larsentoubro.com"
+                      placeholder="e.g. name@lntecc.com"
                       required
                       autoFocus
                       autoComplete="email"

@@ -54,6 +54,38 @@ export const validateEmail = (rawEmail: string): { isValid: boolean; error?: str
   return { isValid: true };
 };
 
+export const ALLOWED_CORPORATE_EMAIL_DOMAINS: string[] = (() => {
+  const raw = (import.meta as any).env?.VITE_ALLOWED_EMAIL_DOMAINS || 'lntecc.com';
+  const parsed = String(raw)
+    .split(',')
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean);
+  return parsed.length > 0 ? parsed : ['lntecc.com'];
+})();
+
+/**
+ * Corporate Email Validator
+ * Enforces standard email format plus allowed corporate domain(s) (default: @lntecc.com).
+ */
+export const validateCorporateEmail = (rawEmail: string): { isValid: boolean; error?: string } => {
+  const baseCheck = validateEmail(rawEmail);
+  if (!baseCheck.isValid) {
+    return baseCheck;
+  }
+
+  const email = (rawEmail || '').trim().toLowerCase();
+  const domain = email.split('@')[1];
+  if (!ALLOWED_CORPORATE_EMAIL_DOMAINS.includes(domain)) {
+    const domainDisplay = ALLOWED_CORPORATE_EMAIL_DOMAINS.map((d) => `@${d}`).join(', ');
+    return {
+      isValid: false,
+      error: `Only ${domainDisplay} email addresses are allowed.`
+    };
+  }
+
+  return { isValid: true };
+};
+
 /**
  * Normalizes an Indian mobile phone number entered or pasted into an input.
  * Strips leading +91, 91, or 0 when the text has extra digits, removes formatting
